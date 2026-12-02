@@ -1,7 +1,9 @@
 import React, {useEffect, useMemo, useState} from 'react';
 import {AnimatePresence, motion} from 'motion/react';
-import {ArrowLeft, ArrowRight, ArrowUpRight, X} from 'lucide-react';
-import {ENGINEERING_WORKS, EngineeringWorkItem} from '../data/works';
+import {ArrowLeft, ArrowRight, ArrowUpRight, PenSquare, X} from 'lucide-react';
+import {useSiteContent} from '../context/SiteContentContext';
+import {EngineeringWorkItem} from '../types/siteContent';
+import {resolveSiteAssetUrl} from '../utils/assetResolver';
 
 type WorkCategory = 'All Works' | EngineeringWorkItem['category'];
 
@@ -12,14 +14,22 @@ const FILTER_CATEGORIES: WorkCategory[] = [
   'Digital Platforms',
 ];
 
-export const EngineeringPractice: React.FC = () => {
+interface EngineeringPracticeProps {
+  onEditSection?: () => void;
+}
+
+export const EngineeringPractice: React.FC<EngineeringPracticeProps> = ({onEditSection}) => {
+  const {content, isAdmin} = useSiteContent();
+  const {worksSection} = content;
+  const works = worksSection.items;
+
   const [selectedCategory, setSelectedCategory] = useState<WorkCategory>('All Works');
   const [activeWork, setActiveWork] = useState<EngineeringWorkItem | null>(null);
 
   const filteredWorks = useMemo(() => {
-    if (selectedCategory === 'All Works') return ENGINEERING_WORKS;
-    return ENGINEERING_WORKS.filter((item) => item.category === selectedCategory);
-  }, [selectedCategory]);
+    if (selectedCategory === 'All Works') return works;
+    return works.filter((item) => item.category === selectedCategory);
+  }, [works, selectedCategory]);
 
   useEffect(() => {
     if (!activeWork) return;
@@ -35,14 +45,9 @@ export const EngineeringPractice: React.FC = () => {
     };
   }, [activeWork]);
 
-  const activeWorkIdx = activeWork
-    ? ENGINEERING_WORKS.findIndex((item) => item.id === activeWork.id)
-    : -1;
-  const prevWork = activeWorkIdx > 0 ? ENGINEERING_WORKS[activeWorkIdx - 1] : null;
-  const nextWork =
-    activeWorkIdx >= 0 && activeWorkIdx < ENGINEERING_WORKS.length - 1
-      ? ENGINEERING_WORKS[activeWorkIdx + 1]
-      : null;
+  const activeWorkIdx = activeWork ? works.findIndex((item) => item.id === activeWork.id) : -1;
+  const prevWork = activeWorkIdx > 0 ? works[activeWorkIdx - 1] : null;
+  const nextWork = activeWorkIdx >= 0 && activeWorkIdx < works.length - 1 ? works[activeWorkIdx + 1] : null;
 
   return (
     <section
@@ -59,15 +64,26 @@ export const EngineeringPractice: React.FC = () => {
             transition={{duration: 0.5, ease: [0.16, 1, 0.3, 1]}}
             className="lg:col-span-7"
           >
-            <p className="text-xs font-semibold tracking-[0.14em] text-[#C8A25A] uppercase">
-              Selected Works &amp; Research
-            </p>
+            <div className="flex items-center justify-between gap-4">
+              <p className="text-xs font-semibold tracking-[0.14em] text-[#C8A25A] uppercase">
+                {worksSection.eyebrow}
+              </p>
+              {isAdmin && onEditSection && (
+                <button
+                  type="button"
+                  onClick={onEditSection}
+                  className="inline-flex items-center gap-1.5 rounded border border-[#C8A25A]/60 bg-[#C8A25A]/10 px-2.5 py-1 text-[11px] font-semibold text-[#C8A25A] transition-colors hover:bg-[#C8A25A]/20"
+                >
+                  <PenSquare className="h-3 w-3" aria-hidden="true" />
+                  <span>Edit Works</span>
+                </button>
+              )}
+            </div>
             <h2 className="mt-3 font-serif-display text-3xl font-semibold tracking-tight text-[#F8F6F0] sm:text-5xl">
-              Structural Engineering &amp; Digital Craft
+              {worksSection.heading}
             </h2>
             <p className="mt-4 max-w-2xl text-[15.5px] leading-[1.72] text-[#CBD5E1]">
-              From non-linear seismic retrofit studies at IIT Bombay and vibration control models
-              at MSRIT to public urban infrastructure in Nepal and independent web platforms.
+              {worksSection.description}
             </p>
           </motion.div>
 
@@ -81,8 +97,8 @@ export const EngineeringPractice: React.FC = () => {
           >
             <div className="rounded-lg border border-white/10 bg-[#0F1624] px-4 py-3">
               <div className="flex items-center justify-between text-[11px] text-[#94A3B8]">
-                <span>Seismic Ground Motion Envelope</span>
-                <span className="font-mono-tabular text-[#C8A25A]">PGA · Time-History</span>
+                <span>{worksSection.waveformLabel}</span>
+                <span className="font-mono-tabular text-[#C8A25A]">{worksSection.waveformTag}</span>
               </div>
               <svg viewBox="0 0 360 48" className="mt-1.5 h-11 w-full" fill="none" aria-hidden="true">
                 <line
@@ -150,7 +166,6 @@ export const EngineeringPractice: React.FC = () => {
         >
           <AnimatePresence mode="popLayout">
             {filteredWorks.map((work, idx) => {
-              // Staggered 7/5 -> 5/7 -> 7/5 cadence in All Works view; clean 6/6 grid when filtered
               let colClass = 'md:col-span-6';
               let aspectClass = 'aspect-[16/10]';
               if (selectedCategory === 'All Works') {
@@ -163,6 +178,8 @@ export const EngineeringPractice: React.FC = () => {
                   aspectClass = 'aspect-[4/3]';
                 }
               }
+
+              const coverSrc = resolveSiteAssetUrl(work.image);
 
               return (
                 <motion.article
@@ -181,13 +198,15 @@ export const EngineeringPractice: React.FC = () => {
                     className="block w-full overflow-hidden rounded-lg border border-white/12 bg-[#0F1624] text-left transition-colors duration-200 hover:border-[#C8A25A]/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8A25A]"
                   >
                     <div className={`relative w-full overflow-hidden ${aspectClass}`}>
-                      <img
-                        src={work.image}
-                        alt={work.imageAlt}
-                        loading="lazy"
-                        decoding="async"
-                        className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.06]"
-                      />
+                      {coverSrc && (
+                        <img
+                          src={coverSrc}
+                          alt={work.imageAlt}
+                          loading="lazy"
+                          decoding="async"
+                          className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.06]"
+                        />
+                      )}
                       <div className="absolute inset-0 bg-gradient-to-t from-[#090D16] via-[#090D16]/25 to-transparent opacity-85 transition-opacity duration-300 group-hover:opacity-75" />
 
                       {/* Marrakesh-Style Rotating Circular Corner Action Badge */}
@@ -264,7 +283,7 @@ export const EngineeringPractice: React.FC = () => {
 
               <div className="aspect-[16/9] w-full overflow-hidden bg-[#090D16]">
                 <img
-                  src={activeWork.image}
+                  src={resolveSiteAssetUrl(activeWork.image)}
                   alt={activeWork.imageAlt}
                   className="h-full w-full object-cover"
                 />

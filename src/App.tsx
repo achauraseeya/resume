@@ -1,7 +1,9 @@
 import {lazy, Suspense, useEffect, useState} from 'react';
 import {MotionConfig} from 'motion/react';
+import {FolderSync, LogOut, PenSquare, Save} from 'lucide-react';
 import {BlogPost, IMPORTED_POSTS} from './data/posts';
 import {detectInitialPostFromLocation, fetchLiveBloggerPosts} from './services/bloggerSync';
+import {SiteContentProvider, useSiteContent} from './context/SiteContentContext';
 import {updateDocumentSeo} from './utils/seoManager';
 import {TopBar} from './components/TopBar';
 import {HeroSection} from './components/HeroSection';
@@ -11,20 +13,62 @@ import {CareerTimeline} from './components/CareerTimeline';
 import {WritingArchive} from './components/WritingArchive';
 import {EndorsementsAndContact} from './components/EndorsementsAndContact';
 import {Footer} from './components/Footer';
+import type {EditorTab} from './components/AdminEditorDrawer';
 
 const ArticleReaderModal = lazy(() =>
   import('./components/ArticleReaderModal').then((m) => ({default: m.ArticleReaderModal}))
 );
+const AdminAuthModal = lazy(() =>
+  import('./components/AdminAuthModal').then((m) => ({default: m.AdminAuthModal}))
+);
+const AdminEditorDrawer = lazy(() =>
+  import('./components/AdminEditorDrawer').then((m) => ({default: m.AdminEditorDrawer}))
+);
 
-export default function App() {
+function AppContent() {
+  const {
+    content,
+    isAdmin,
+    adminConfig,
+    workspaceSyncAvailable,
+    isPublishing,
+    isSyncingFromGitHub,
+    publishStatus,
+    loginWithPat,
+    logoutAdmin,
+    updateContentPreview,
+    saveAndPublish,
+    scanGitHubChanges,
+    syncAllFromGitHub,
+    clearPublishStatus,
+  } = useSiteContent();
+
   const [posts, setPosts] = useState<BlogPost[]>(IMPORTED_POSTS);
   const [activePost, setActivePost] = useState<BlogPost | null>(() =>
     detectInitialPostFromLocation(IMPORTED_POSTS)
   );
+  const [authModalOpen, setAuthModalOpen] = useState(false);
+  const [editorOpen, setEditorOpen] = useState(false);
+  const [editorTab, setEditorTab] = useState<EditorTab>('seo');
 
   useEffect(() => {
-    updateDocumentSeo(activePost);
-  }, [activePost]);
+    updateDocumentSeo(activePost, content);
+  }, [activePost, content]);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === 'a') {
+        e.preventDefault();
+        if (isAdmin) {
+          setEditorOpen((prev) => !prev);
+        } else {
+          setAuthModalOpen(true);
+        }
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isAdmin]);
 
   useEffect(() => {
     let active = true;
@@ -72,33 +116,148 @@ export default function App() {
     }
   };
 
+  const openEditorForTab = (tab: EditorTab) => {
+    clearPublishStatus();
+    if (!isAdmin) {
+      setEditorTab(tab);
+      setAuthModalOpen(true);
+      return;
+    }
+    setEditorTab(tab);
+    setEditorOpen(true);
+  };
+
+  const handlePatLogin: typeof loginWithPat = async (config) => {
+    const res = await loginWithPat(config);
+    if (res.ok) {
+      setAuthModalOpen(false);
+      setEditorOpen(true);
+    }
+    return res;
+  };
+
+  return (
+    <div className="min-h-screen bg-[#090D16] text-[#141413]">
+      <TopBar onEditNavigation={() => openEditorForTab('seo')} />
+
+      <main>
+        <HeroSection
+          postCount={posts.length}
+          onEditSection={() => openEditorForTab('hero')}
+        />
+        <AboutAndHonors onEditSection={() => openEditorForTab('about')} />
+        <EngineeringPractice onEditSection={() => openEditorForTab('works')} />
+        <CareerTimeline onEditSection={() => openEditorForTab('resume')} />
+        <WritingArchive
+          posts={posts}
+          onSelectPost={handleSelectPost}
+          onEditSection={() => openEditorForTab('colleagues')}
+        />
+        <EndorsementsAndContact
+          onEditColleagues={() => openEditorForTab('colleagues')}
+          onEditContact={() => openEditorForTab('contact')}
+        />
+      </main>
+
+      <Footer onOpenAdmin={() => openEditorForTab('seo')} />
+
+      {/* Admin-only quick floating status bar */}
+      {isAdmin && !editorOpen && (
+        <div className="fixed right-4 bottom-4 z-40 flex flex-wrap items-center gap-2 rounded-lg border border-[#C8A25A]/50 bg-[#090D16]/95 px-3 py-2 text-xs text-[#F8F6F0] shadow-xl backdrop-blur-md">
+          <span className="h-2 w-2 rounded-full bg-[#34D399]" aria-hidden="true" />
+          <span className="font-medium text-[#CBD5E1]">Admin Mode</span>
+          <button
+            type="button"
+            onClick={() => setEditorOpen(true)}
+            className="inline-flex items-center gap-1 rounded bg-[#C8A25A] px-2.5 py-1 font-semibold text-[#090D16] hover:bg-[#DFBE7D]"
+          >
+            <PenSquare className="h-3 w-3" aria-hidden="true" />
+            <span>Open Editor</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => openEditorForTab('sync')}
+            className="inline-flex items-center gap-1 rounded border border-[#C8A25A]/40 bg-[#C8A25A]/10 px-2.5 py-1 font-semibold text-[#E5C687] hover:border-[#C8A25A]"
+          >
+            <FolderSync className="h-3 w-3" aria-hidden="true" />
+            <span>Sync GitHub</span>
+          </button>
+          <button
+            type="button"
+            disabled={isPublishing}
+            onClick={() => saveAndPublish(content)}
+            className="inline-flex items-center gap-1 rounded border border-white/15 bg-white/5 px-2.5 py-1 font-semibold text-[#F8F6F0] hover:border-[#C8A25A] disabled:opacity-50"
+          >
+            <Save className="h-3 w-3 text-[#C8A25A]" aria-hidden="true" />
+            <span>{isPublishing ? 'Publishing...' : 'Publish Live'}</span>
+          </button>
+          <button
+            type="button"
+            onClick={logoutAdmin}
+            aria-label="Logout admin session"
+            title="Logout admin session"
+            className="inline-flex h-7 w-7 items-center justify-center rounded border border-white/15 text-[#94A3B8] hover:border-[#F87171] hover:text-[#FCA5A5]"
+          >
+            <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
+          </button>
+        </div>
+      )}
+
+      {activePost && (
+        <Suspense fallback={null}>
+          <ArticleReaderModal
+            post={activePost}
+            posts={posts}
+            onClose={handleCloseReader}
+            onSelectPost={handleSelectPost}
+          />
+        </Suspense>
+      )}
+
+      {authModalOpen && (
+        <Suspense fallback={null}>
+          <AdminAuthModal
+            open={authModalOpen}
+            onClose={() => setAuthModalOpen(false)}
+            onLogin={handlePatLogin}
+          />
+        </Suspense>
+      )}
+
+      {isAdmin && editorOpen && (
+        <Suspense fallback={null}>
+          <AdminEditorDrawer
+            open={editorOpen}
+            activeTab={editorTab}
+            content={content}
+            adminConfig={adminConfig}
+            workspaceSyncAvailable={workspaceSyncAvailable}
+            isPublishing={isPublishing}
+            isSyncingFromGitHub={isSyncingFromGitHub}
+            publishStatus={publishStatus}
+            onTabChange={setEditorTab}
+            onClose={() => setEditorOpen(false)}
+            onUpdatePreview={updateContentPreview}
+            onPublish={saveAndPublish}
+            onScanGitHub={scanGitHubChanges}
+            onSyncFromGitHub={syncAllFromGitHub}
+            onLogout={() => {
+              logoutAdmin();
+              setEditorOpen(false);
+            }}
+          />
+        </Suspense>
+      )}
+    </div>
+  );
+}
+
+export default function App() {
   return (
     <MotionConfig reducedMotion="user">
-      <div className="min-h-screen bg-[#090D16] text-[#141413]">
-        <TopBar />
-
-        <main>
-          <HeroSection postCount={posts.length} />
-          <AboutAndHonors />
-          <EngineeringPractice />
-          <CareerTimeline />
-          <WritingArchive posts={posts} onSelectPost={handleSelectPost} />
-          <EndorsementsAndContact />
-        </main>
-
-        <Footer />
-
-        {activePost && (
-          <Suspense fallback={null}>
-            <ArticleReaderModal
-              post={activePost}
-              posts={posts}
-              onClose={handleCloseReader}
-              onSelectPost={handleSelectPost}
-            />
-          </Suspense>
-        )}
-      </div>
+      <SiteContentProvider>
+        <AppContent />
+      </SiteContentProvider>
     </MotionConfig>
   );
 }

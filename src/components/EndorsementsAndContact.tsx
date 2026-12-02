@@ -1,4 +1,4 @@
-import React, {useRef, useState} from 'react';
+import React, {useEffect, useRef, useState} from 'react';
 import {AnimatePresence, motion} from 'motion/react';
 import {
   Camera,
@@ -8,23 +8,32 @@ import {
   Copy,
   Mail,
   MapPin,
+  PenSquare,
   Phone,
   Send,
 } from 'lucide-react';
-import {EndorsementItem, PROFILE_DATA} from '../data/profile';
-
-const COLLEAGUE_PHOTO_STORAGE_KEY = 'achaurasiya_colleague_photos_v1';
+import {useSiteContent} from '../context/SiteContentContext';
+import {
+  hasLiveBloggerContactWidget,
+  submitViaBloggerContactWidget,
+} from '../services/contactBridge';
+import {EndorsementItem} from '../types/siteContent';
+import {resolveSiteAssetUrl} from '../utils/assetResolver';
 
 const ColleaguePortrait: React.FC<{
   item: EndorsementItem;
-  customSrc?: string;
   size?: 'large' | 'thumb';
   onUpload?: (file: File) => void;
-}> = ({item, customSrc, size = 'large', onUpload}) => {
+}> = ({item, size = 'large', onUpload}) => {
   const [imgFailed, setImgFailed] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
-  const resolvedSrc = customSrc || item.photoUrl || '';
-  const showImage = Boolean(resolvedSrc) && (!imgFailed || Boolean(customSrc));
+  const resolvedSrc = resolveSiteAssetUrl(item.photoUrl);
+
+  useEffect(() => {
+    setImgFailed(false);
+  }, [item.photoUrl]);
+
+  const showImage = Boolean(resolvedSrc) && !imgFailed;
 
   if (size === 'thumb') {
     return (
@@ -88,7 +97,7 @@ const ColleaguePortrait: React.FC<{
           <button
             type="button"
             onClick={() => inputRef.current?.click()}
-            className="absolute right-2.5 bottom-2.5 inline-flex items-center gap-1 rounded border border-white/25 bg-[#090D16]/85 px-2.5 py-1 text-[10px] font-semibold text-[#F8F6F0] opacity-0 backdrop-blur-xs transition-opacity group-hover:opacity-100 focus:opacity-100 hover:border-[#C8A25A]"
+            className="absolute right-2.5 bottom-2.5 inline-flex items-center gap-1 rounded border border-white/25 bg-[#090D16]/85 px-2.5 py-1 text-[10px] font-semibold text-[#F8F6F0] backdrop-blur-xs transition-opacity hover:border-[#C8A25A]"
           >
             <Camera className="h-3 w-3 text-[#C8A25A]" aria-hidden="true" />
             <span>Update Photo</span>
@@ -99,37 +108,43 @@ const ColleaguePortrait: React.FC<{
   );
 };
 
-export const EndorsementsAndContact: React.FC = () => {
+interface EndorsementsAndContactProps {
+  onEditColleagues?: () => void;
+  onEditContact?: () => void;
+}
+
+export const EndorsementsAndContact: React.FC<EndorsementsAndContactProps> = ({
+  onEditColleagues,
+  onEditContact,
+}) => {
+  const {content, isAdmin, updateContentPreview} = useSiteContent();
+  const {endorsementsSection, contact} = content;
+
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [subject, setSubject] = useState('');
   const [message, setMessage] = useState('');
   const [errorMsg, setErrorMsg] = useState('');
+  const [sending, setSending] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const [deliveryMode, setDeliveryMode] = useState<'blogger' | 'mailto'>('mailto');
+  const [deliveryNotice, setDeliveryNotice] = useState('');
   const [copiedField, setCopiedField] = useState<string | null>(null);
   const [activeQuote, setActiveQuote] = useState(0);
-  const [customPhotos, setCustomPhotos] = useState<Record<string, string>>(() => {
-    if (typeof window === 'undefined') return {};
-    try {
-      const saved = window.localStorage.getItem(COLLEAGUE_PHOTO_STORAGE_KEY);
-      return saved ? (JSON.parse(saved) as Record<string, string>) : {};
-    } catch {
-      return {};
-    }
-  });
 
   const handleColleaguePhotoUpload = (colleagueId: string, file: File) => {
     const reader = new FileReader();
     reader.onload = () => {
       if (typeof reader.result !== 'string') return;
-      setCustomPhotos((prev) => {
-        const next = {...prev, [colleagueId]: reader.result as string};
-        try {
-          window.localStorage.setItem(COLLEAGUE_PHOTO_STORAGE_KEY, JSON.stringify(next));
-        } catch {
-          // Ignore storage quota errors
-        }
-        return next;
+      const photoDataUrl = reader.result;
+      updateContentPreview({
+        ...content,
+        endorsementsSection: {
+          ...endorsementsSection,
+          items: endorsementsSection.items.map((item) =>
+            item.id === colleagueId ? {...item, photoUrl: photoDataUrl} : item
+          ),
+        },
       });
     };
     reader.readAsDataURL(file);
@@ -145,7 +160,7 @@ export const EndorsementsAndContact: React.FC = () => {
     }
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!name.trim() || !email.trim() || !message.trim()) {
       setErrorMsg('Please complete your name, email address, and message before sending.');
@@ -157,17 +172,42 @@ export const EndorsementsAndContact: React.FC = () => {
     }
 
     setErrorMsg('');
+
+    if (hasLiveBloggerContactWidget()) {
+      setSending(true);
+      const res = await submitViaBloggerContactWidget({
+        name,
+        email,
+        subject,
+        message,
+      });
+      setSending(false);
+
+      if (!res.ok) {
+        setErrorMsg(res.message);
+        return;
+      }
+
+      setDeliveryMode('blogger');
+      setDeliveryNotice(res.message);
+      setSubmitted(true);
+      return;
+    }
+
+    setDeliveryMode('mailto');
+    setDeliveryNotice('');
     setSubmitted(true);
   };
 
-  const mailtoHref = `mailto:${PROFILE_DATA.contact.primaryEmail}?subject=${encodeURIComponent(
+  const mailtoHref = `mailto:${contact.primaryEmail}?subject=${encodeURIComponent(
     subject.trim() || `Inquiry from ${name.trim() || 'Website Visitor'}`
   )}&body=${encodeURIComponent(
     `Name: ${name.trim()}\nEmail: ${email.trim()}\n\n${message.trim()}`
   )}`;
 
-  const endorsements = PROFILE_DATA.endorsements;
-  const featured = endorsements[activeQuote];
+  const endorsements = endorsementsSection.items;
+  const safeQuoteIdx = endorsements.length > 0 ? activeQuote % endorsements.length : 0;
+  const featured = endorsements[safeQuoteIdx];
 
   return (
     <>
@@ -181,101 +221,116 @@ export const EndorsementsAndContact: React.FC = () => {
               viewport={{once: true, amount: 'some'}}
               transition={{duration: 0.45, ease: [0.16, 1, 0.3, 1]}}
             >
-              <p className="text-xs font-semibold tracking-[0.14em] text-[#9A6B2F] uppercase">
-                Peer Perspective
-              </p>
+              <div className="flex items-center gap-3">
+                <p className="text-xs font-semibold tracking-[0.14em] text-[#9A6B2F] uppercase">
+                  {endorsementsSection.eyebrow}
+                </p>
+                {isAdmin && onEditColleagues && (
+                  <button
+                    type="button"
+                    onClick={onEditColleagues}
+                    className="inline-flex items-center gap-1.5 rounded border border-[#C8A25A] bg-[#090D16] px-2.5 py-0.5 text-[11px] font-semibold text-[#C8A25A] transition-colors hover:bg-[#1E293B]"
+                  >
+                    <PenSquare className="h-3 w-3" aria-hidden="true" />
+                    <span>Edit Peers</span>
+                  </button>
+                )}
+              </div>
               <h2 className="mt-3 font-serif-display text-3xl font-semibold tracking-tight text-[#141413] sm:text-4xl">
-                Colleagues &amp; Collaborators
+                {endorsementsSection.heading}
               </h2>
             </motion.div>
 
-            <div className="flex items-center gap-2 shrink-0">
-              <button
-                type="button"
-                onClick={() =>
-                  setActiveQuote((prev) => (prev - 1 + endorsements.length) % endorsements.length)
-                }
-                aria-label="Previous endorsement"
-                className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-[#D6CEBE] bg-[#FBF9F5] text-[#141413] transition-colors hover:border-[#0B1220]"
-              >
-                <ChevronLeft className="h-4 w-4" aria-hidden="true" />
-              </button>
-              <button
-                type="button"
-                onClick={() => setActiveQuote((prev) => (prev + 1) % endorsements.length)}
-                aria-label="Next endorsement"
-                className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-[#D6CEBE] bg-[#FBF9F5] text-[#141413] transition-colors hover:border-[#0B1220]"
-              >
-                <ChevronRight className="h-4 w-4" aria-hidden="true" />
-              </button>
-            </div>
+            {endorsements.length > 1 && (
+              <div className="flex items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  onClick={() =>
+                    setActiveQuote((prev) => (prev - 1 + endorsements.length) % endorsements.length)
+                  }
+                  aria-label="Previous endorsement"
+                  className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-[#D6CEBE] bg-[#FBF9F5] text-[#141413] transition-colors hover:border-[#0B1220]"
+                >
+                  <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setActiveQuote((prev) => (prev + 1) % endorsements.length)}
+                  aria-label="Next endorsement"
+                  className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-[#D6CEBE] bg-[#FBF9F5] text-[#141413] transition-colors hover:border-[#0B1220]"
+                >
+                  <ChevronRight className="h-4 w-4" aria-hidden="true" />
+                </button>
+              </div>
+            )}
           </div>
 
           {/* Animated Spotlight: Colleague Photo Aside Text */}
-          <div className="mt-10 rounded-lg border border-[#E4DFD4] bg-[#FBF9F5] p-6 sm:p-10">
-            <AnimatePresence mode="wait">
-              <motion.div
-                key={featured.id}
-                initial={{opacity: 0, y: 10}}
-                animate={{opacity: 1, y: 0}}
-                exit={{opacity: 0, y: -8}}
-                transition={{duration: 0.3, ease: [0.16, 1, 0.3, 1]}}
-                className="grid grid-cols-1 items-center gap-8 md:grid-cols-12"
-              >
-                {/* Colleague Photo Aside Text */}
-                <div className="md:col-span-4 lg:col-span-3">
-                  <ColleaguePortrait
-                    item={featured}
-                    customSrc={customPhotos[featured.id]}
-                    size="large"
-                    onUpload={(file) => handleColleaguePhotoUpload(featured.id, file)}
-                  />
-                </div>
+          {featured && (
+            <div className="mt-10 rounded-lg border border-[#E4DFD4] bg-[#FBF9F5] p-6 sm:p-10">
+              <AnimatePresence mode="wait">
+                <motion.div
+                  key={featured.id}
+                  initial={{opacity: 0, y: 10}}
+                  animate={{opacity: 1, y: 0}}
+                  exit={{opacity: 0, y: -8}}
+                  transition={{duration: 0.3, ease: [0.16, 1, 0.3, 1]}}
+                  className="grid grid-cols-1 items-center gap-8 md:grid-cols-12"
+                >
+                  {/* Colleague Photo Aside Text */}
+                  <div className="md:col-span-4 lg:col-span-3">
+                    <ColleaguePortrait
+                      item={featured}
+                      size="large"
+                      onUpload={
+                        isAdmin ? (file) => handleColleaguePhotoUpload(featured.id, file) : undefined
+                      }
+                    />
+                  </div>
 
-                {/* Colleague Quote & Attribution */}
-                <blockquote className="md:col-span-8 lg:col-span-9">
-                  <p className="font-serif-display text-2xl leading-[1.45] italic text-[#141413] sm:text-3xl">
-                    “{featured.quote}”
-                  </p>
-                  <footer className="mt-6 border-t border-[#E4DFD4] pt-4">
-                    <p className="text-base font-semibold text-[#141413]">{featured.name}</p>
-                    <p className="text-xs font-medium text-[#9A6B2F]">{featured.role}</p>
-                  </footer>
-                </blockquote>
-              </motion.div>
-            </AnimatePresence>
-          </div>
+                  {/* Colleague Quote & Attribution */}
+                  <blockquote className="md:col-span-8 lg:col-span-9">
+                    <p className="font-serif-display text-2xl leading-[1.45] italic text-[#141413] sm:text-3xl">
+                      “{featured.quote}”
+                    </p>
+                    <footer className="mt-6 border-t border-[#E4DFD4] pt-4">
+                      <p className="text-base font-semibold text-[#141413]">{featured.name}</p>
+                      <p className="text-xs font-medium text-[#9A6B2F]">{featured.role}</p>
+                    </footer>
+                  </blockquote>
+                </motion.div>
+              </AnimatePresence>
+            </div>
+          )}
 
           {/* Selectable Peer Switcher Cards with Portrait Thumbnails */}
-          <div className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-3">
-            {endorsements.map((item, idx) => {
-              const active = idx === activeQuote;
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => setActiveQuote(idx)}
-                  className={`flex items-center gap-3.5 rounded-lg border p-4 text-left transition-colors ${
-                    active
-                      ? 'border-[#090D16] bg-[#090D16] text-[#F8F6F0]'
-                      : 'border-[#E4DFD4] bg-white text-[#141413] hover:border-[#C8A25A]'
-                  }`}
-                >
-                  <ColleaguePortrait
-                    item={item}
-                    customSrc={customPhotos[item.id]}
-                    size="thumb"
-                  />
-                  <div>
-                    <p className="text-sm font-semibold">{item.name}</p>
-                    <p className={`text-xs ${active ? 'text-[#CBD5E1]' : 'text-[#57534E]'}`}>
-                      {item.role}
-                    </p>
-                  </div>
-                </button>
-              );
-            })}
-          </div>
+          {endorsements.length > 0 && (
+            <div className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-3">
+              {endorsements.map((item, idx) => {
+                const active = idx === safeQuoteIdx;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => setActiveQuote(idx)}
+                    className={`flex items-center gap-3.5 rounded-lg border p-4 text-left transition-colors ${
+                      active
+                        ? 'border-[#090D16] bg-[#090D16] text-[#F8F6F0]'
+                        : 'border-[#E4DFD4] bg-white text-[#141413] hover:border-[#C8A25A]'
+                    }`}
+                  >
+                    <ColleaguePortrait item={item} size="thumb" />
+                    <div>
+                      <p className="text-sm font-semibold">{item.name}</p>
+                      <p className={`text-xs ${active ? 'text-[#CBD5E1]' : 'text-[#57534E]'}`}>
+                        {item.role}
+                      </p>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          )}
         </div>
       </section>
 
@@ -293,15 +348,26 @@ export const EndorsementsAndContact: React.FC = () => {
               transition={{duration: 0.45, ease: [0.16, 1, 0.3, 1]}}
               className="lg:col-span-5"
             >
-              <p className="text-xs font-semibold tracking-[0.14em] text-[#C8A25A] uppercase">
-                Correspondence
-              </p>
+              <div className="flex items-center justify-between gap-3">
+                <p className="text-xs font-semibold tracking-[0.14em] text-[#C8A25A] uppercase">
+                  {contact.eyebrow}
+                </p>
+                {isAdmin && onEditContact && (
+                  <button
+                    type="button"
+                    onClick={onEditContact}
+                    className="inline-flex items-center gap-1.5 rounded border border-[#C8A25A]/60 bg-[#C8A25A]/10 px-2.5 py-1 text-[11px] font-semibold text-[#C8A25A] transition-colors hover:bg-[#C8A25A]/20"
+                  >
+                    <PenSquare className="h-3 w-3" aria-hidden="true" />
+                    <span>Edit Contact</span>
+                  </button>
+                )}
+              </div>
               <h2 className="mt-3 font-serif-display text-3xl font-semibold tracking-tight text-[#F8F6F0] sm:text-4xl">
-                Get in Touch
+                {contact.heading}
               </h2>
               <p className="mt-4 text-[15.5px] leading-[1.72] text-[#CBD5E1]">
-                Open to structural engineering research dialogue, seismic resilience consulting,
-                public infrastructure exchange, and editorial correspondence.
+                {contact.description}
               </p>
 
               <div className="mt-8 space-y-5 border-t border-white/12 pt-7">
@@ -311,16 +377,16 @@ export const EndorsementsAndContact: React.FC = () => {
                     <div>
                       <p className="text-xs font-medium text-[#94A3B8]">Primary Email</p>
                       <a
-                        href={`mailto:${PROFILE_DATA.contact.primaryEmail}`}
+                        href={`mailto:${contact.primaryEmail}`}
                         className="text-sm font-semibold text-[#F8F6F0] hover:text-[#C8A25A]"
                       >
-                        {PROFILE_DATA.contact.primaryEmail}
+                        {contact.primaryEmail}
                       </a>
                     </div>
                   </div>
                   <button
                     type="button"
-                    onClick={() => handleCopy('primaryEmail', PROFILE_DATA.contact.primaryEmail)}
+                    onClick={() => handleCopy('primaryEmail', contact.primaryEmail)}
                     className="inline-flex min-h-[36px] items-center gap-1 rounded border border-white/15 bg-white/5 px-2.5 py-1 text-xs font-medium text-[#E2E8F0] hover:border-[#C8A25A]"
                   >
                     {copiedField === 'primaryEmail' ? (
@@ -343,16 +409,16 @@ export const EndorsementsAndContact: React.FC = () => {
                     <div>
                       <p className="text-xs font-medium text-[#94A3B8]">Official Government Email</p>
                       <a
-                        href={`mailto:${PROFILE_DATA.contact.governmentEmail}`}
+                        href={`mailto:${contact.governmentEmail}`}
                         className="text-sm font-semibold text-[#F8F6F0] hover:text-[#C8A25A]"
                       >
-                        {PROFILE_DATA.contact.governmentEmail}
+                        {contact.governmentEmail}
                       </a>
                     </div>
                   </div>
                   <button
                     type="button"
-                    onClick={() => handleCopy('govEmail', PROFILE_DATA.contact.governmentEmail)}
+                    onClick={() => handleCopy('govEmail', contact.governmentEmail)}
                     className="inline-flex min-h-[36px] items-center gap-1 rounded border border-white/15 bg-white/5 px-2.5 py-1 text-xs font-medium text-[#E2E8F0] hover:border-[#C8A25A]"
                   >
                     {copiedField === 'govEmail' ? (
@@ -374,10 +440,10 @@ export const EndorsementsAndContact: React.FC = () => {
                   <div>
                     <p className="text-xs font-medium text-[#94A3B8]">Phone</p>
                     <a
-                      href={PROFILE_DATA.contact.phoneHref}
+                      href={contact.phoneHref || `tel:${contact.phone.replace(/[^+\d]/g, '')}`}
                       className="font-mono-tabular text-sm font-semibold text-[#F8F6F0] hover:text-[#C8A25A]"
                     >
-                      {PROFILE_DATA.contact.phone}
+                      {contact.phone}
                     </a>
                   </div>
                 </div>
@@ -386,9 +452,7 @@ export const EndorsementsAndContact: React.FC = () => {
                   <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#C8A25A]" aria-hidden="true" />
                   <div>
                     <p className="text-xs font-medium text-[#94A3B8]">Location</p>
-                    <p className="text-sm font-semibold text-[#F8F6F0]">
-                      {PROFILE_DATA.contact.address}
-                    </p>
+                    <p className="text-sm font-semibold text-[#F8F6F0]">{contact.address}</p>
                   </div>
                 </div>
               </div>
@@ -405,30 +469,42 @@ export const EndorsementsAndContact: React.FC = () => {
                 {submitted ? (
                   <div className="py-6">
                     <p className="text-xs font-semibold tracking-[0.14em] text-[#9A6B2F] uppercase">
-                      Message Ready
+                      {deliveryMode === 'blogger' ? 'Message Sent' : 'Message Ready'}
                     </p>
                     <h3 className="mt-2 font-serif-display text-2xl font-semibold text-[#141413]">
                       Thank you, {name}.
                     </h3>
                     <p className="mt-3 text-sm leading-[1.7] text-[#57534E]">
-                      Your correspondence has been prepared for{' '}
-                      <span className="font-semibold text-[#141413]">
-                        {PROFILE_DATA.contact.primaryEmail}
-                      </span>
-                      . Dispatch it via your email client below or compose another message.
+                      {deliveryMode === 'blogger' ? (
+                        <>
+                          {deliveryNotice || 'Your message has been sent.'} Your note has been
+                          delivered directly via Blogger to the site administrator inbox.
+                        </>
+                      ) : (
+                        <>
+                          Your correspondence has been prepared for{' '}
+                          <span className="font-semibold text-[#141413]">
+                            {contact.primaryEmail}
+                          </span>
+                          . Dispatch it via your email client below or compose another message.
+                        </>
+                      )}
                     </p>
                     <div className="mt-6 flex flex-wrap items-center gap-3">
-                      <a
-                        href={mailtoHref}
-                        className="inline-flex min-h-[42px] items-center gap-2 rounded-md bg-[#0B1220] px-5 py-2.5 text-sm font-semibold text-[#F8F6F0] hover:bg-[#1E3A5F]"
-                      >
-                        <Mail className="h-4 w-4" aria-hidden="true" />
-                        <span>Open in Email App</span>
-                      </a>
+                      {deliveryMode !== 'blogger' && (
+                        <a
+                          href={mailtoHref}
+                          className="inline-flex min-h-[42px] items-center gap-2 rounded-md bg-[#0B1220] px-5 py-2.5 text-sm font-semibold text-[#F8F6F0] hover:bg-[#1E3A5F]"
+                        >
+                          <Mail className="h-4 w-4" aria-hidden="true" />
+                          <span>Open in Email App</span>
+                        </a>
+                      )}
                       <button
                         type="button"
                         onClick={() => {
                           setSubmitted(false);
+                          setDeliveryNotice('');
                           setName('');
                           setEmail('');
                           setSubject('');
@@ -524,10 +600,11 @@ export const EndorsementsAndContact: React.FC = () => {
                     <div className="flex flex-wrap items-center justify-between gap-4 pt-1">
                       <button
                         type="submit"
-                        className="inline-flex min-h-[44px] items-center gap-2 rounded-md bg-[#0B1220] px-5 py-2.5 text-sm font-semibold text-[#F8F6F0] transition-colors hover:bg-[#1E3A5F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B1220] focus-visible:ring-offset-2"
+                        disabled={sending}
+                        className="inline-flex min-h-[44px] items-center gap-2 rounded-md bg-[#0B1220] px-5 py-2.5 text-sm font-semibold text-[#F8F6F0] transition-colors hover:bg-[#1E3A5F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B1220] focus-visible:ring-offset-2 disabled:opacity-60"
                       >
                         <Send className="h-4 w-4" aria-hidden="true" />
-                        <span>Send Message</span>
+                        <span>{sending ? 'Sending...' : 'Send Message'}</span>
                       </button>
 
                       <a

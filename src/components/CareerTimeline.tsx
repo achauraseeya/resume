@@ -1,7 +1,9 @@
 import React, {useEffect, useState} from 'react';
 import {motion} from 'motion/react';
-import {Award, BookOpen, Briefcase, Compass} from 'lucide-react';
-import {PROFILE_DATA, TimelineItem} from '../data/profile';
+import {Award, BookOpen, Briefcase, Compass, PenSquare} from 'lucide-react';
+import {useSiteContent} from '../context/SiteContentContext';
+import {TimelineItem} from '../types/siteContent';
+import {resolveSiteAssetUrl} from '../utils/assetResolver';
 
 type ChapterId = 'resume-education' | 'resume-experience' | 'resume-skills' | 'resume-honors';
 
@@ -14,12 +16,6 @@ const RESUME_CHAPTERS: Array<{
   {id: 'resume-experience', index: '02', label: 'Experience'},
   {id: 'resume-skills', index: '03', label: 'Skills & Practice'},
   {id: 'resume-honors', index: '04', label: 'Honors & Awards'},
-];
-
-const CORE_RADIAL_SKILLS = [
-  {label: 'Performance-Based Design', level: 85, sub: 'Seismic Evaluation'},
-  {label: 'Non-Linear Modelling', level: 85, sub: 'Pushover & Time-History'},
-  {label: 'Seismic Retrofit Design', level: 80, sub: 'IIT Bombay Research'},
 ];
 
 const RadialSkillRing: React.FC<{
@@ -79,6 +75,43 @@ const RadialSkillRing: React.FC<{
   );
 };
 
+const TimelineLogo: React.FC<{
+  item: TimelineItem;
+  icon: 'education' | 'experience';
+}> = ({item, icon}) => {
+  const resolvedLogo = resolveSiteAssetUrl(item.logoUrl);
+  const [imgFailed, setImgFailed] = useState(false);
+
+  useEffect(() => {
+    setImgFailed(false);
+  }, [resolvedLogo]);
+
+  if (resolvedLogo && !imgFailed) {
+    return (
+      <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-[#E4DFD4] bg-white p-1.5 shadow-xs sm:h-14 sm:w-14">
+        <img
+          src={resolvedLogo}
+          alt={`${item.organization} logo`}
+          loading="lazy"
+          referrerPolicy="no-referrer"
+          onError={() => setImgFailed(true)}
+          className="h-full w-full object-contain"
+        />
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-[#090D16] text-[#C8A25A] sm:h-14 sm:w-14">
+      {icon === 'education' ? (
+        <BookOpen className="h-5 w-5" aria-hidden="true" />
+      ) : (
+        <Briefcase className="h-5 w-5" aria-hidden="true" />
+      )}
+    </div>
+  );
+};
+
 const TimelineEntryList: React.FC<{items: TimelineItem[]; icon: 'education' | 'experience'}> = ({
   items,
   icon,
@@ -93,13 +126,7 @@ const TimelineEntryList: React.FC<{items: TimelineItem[]; icon: 'education' | 'e
         transition={{duration: 0.42, delay: idx * 0.06, ease: [0.16, 1, 0.3, 1]}}
         className="flex gap-4 py-7 sm:gap-5"
       >
-        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#090D16] text-[#C8A25A]">
-          {icon === 'education' ? (
-            <BookOpen className="h-4 w-4" aria-hidden="true" />
-          ) : (
-            <Briefcase className="h-4 w-4" aria-hidden="true" />
-          )}
-        </div>
+        <TimelineLogo item={item} icon={icon} />
 
         <div className="flex-1">
           <p className="font-mono-tabular text-xs font-semibold text-[#9A6B2F]">{item.period}</p>
@@ -110,24 +137,33 @@ const TimelineEntryList: React.FC<{items: TimelineItem[]; icon: 'education' | 'e
             {item.organization} · <span className="font-normal text-[#57534E]">{item.location}</span>
           </p>
           <p className="mt-3 text-[15px] leading-[1.72] text-[#292524]">{item.summary}</p>
-          <ul className="mt-3.5 space-y-1.5 text-sm text-[#4B5563]">
-            {item.highlights.map((highlight) => (
-              <li key={highlight} className="flex items-start gap-2.5">
-                <span
-                  aria-hidden="true"
-                  className="mt-2 h-1 w-1 shrink-0 rounded-full bg-[#9A6B2F]"
-                />
-                <span>{highlight}</span>
-              </li>
-            ))}
-          </ul>
+          {item.highlights.length > 0 && (
+            <ul className="mt-3.5 space-y-1.5 text-sm text-[#4B5563]">
+              {item.highlights.map((highlight, hIdx) => (
+                <li key={`${item.id}-hl-${hIdx}`} className="flex items-start gap-2.5">
+                  <span
+                    aria-hidden="true"
+                    className="mt-2 h-1 w-1 shrink-0 rounded-full bg-[#9A6B2F]"
+                  />
+                  <span>{highlight}</span>
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
       </motion.article>
     ))}
   </div>
 );
 
-export const CareerTimeline: React.FC = () => {
+interface CareerTimelineProps {
+  onEditSection?: () => void;
+}
+
+export const CareerTimeline: React.FC<CareerTimelineProps> = ({onEditSection}) => {
+  const {content, isAdmin} = useSiteContent();
+  const {resume} = content;
+
   const [activeChapter, setActiveChapter] = useState<ChapterId>('resume-education');
 
   useEffect(() => {
@@ -165,16 +201,25 @@ export const CareerTimeline: React.FC = () => {
           {/* Left Column: Ronaldo-Style Sticky Chapter Navigator */}
           <aside className="lg:col-span-4">
             <div className="lg:sticky lg:top-24">
-              <p className="text-xs font-semibold tracking-[0.14em] text-[#9A6B2F] uppercase">
-                Curriculum Vitae
-              </p>
+              <div className="flex items-center justify-between gap-3">
+                <p className="text-xs font-semibold tracking-[0.14em] text-[#9A6B2F] uppercase">
+                  {resume.eyebrow}
+                </p>
+                {isAdmin && onEditSection && (
+                  <button
+                    type="button"
+                    onClick={onEditSection}
+                    className="inline-flex items-center gap-1.5 rounded border border-[#C8A25A] bg-[#090D16] px-2.5 py-1 text-[11px] font-semibold text-[#C8A25A] transition-colors hover:bg-[#1E293B]"
+                  >
+                    <PenSquare className="h-3 w-3" aria-hidden="true" />
+                    <span>Edit Resume</span>
+                  </button>
+                )}
+              </div>
               <h2 className="mt-3 font-serif-display text-3xl font-semibold tracking-tight text-[#141413] sm:text-4xl">
-                Credentials, Skills &amp; Service
+                {resume.heading}
               </h2>
-              <p className="mt-3 text-sm leading-[1.7] text-[#57534E]">
-                A continuous progression from scholarship undergraduate study and IIT Bombay
-                research to public urban engineering in Nepal.
-              </p>
+              <p className="mt-3 text-sm leading-[1.7] text-[#57534E]">{resume.description}</p>
 
               <nav aria-label="Resume sections" className="mt-8 flex flex-col gap-1.5">
                 {RESUME_CHAPTERS.map((chapter) => {
@@ -212,7 +257,7 @@ export const CareerTimeline: React.FC = () => {
               <h3 className="font-serif-display text-3xl font-semibold text-[#141413]">
                 Education
               </h3>
-              <TimelineEntryList items={PROFILE_DATA.education} icon="education" />
+              <TimelineEntryList items={resume.education} icon="education" />
             </div>
 
             {/* Chapter 02: Experience */}
@@ -220,7 +265,7 @@ export const CareerTimeline: React.FC = () => {
               <h3 className="font-serif-display text-3xl font-semibold text-[#141413]">
                 Professional Experience
               </h3>
-              <TimelineEntryList items={PROFILE_DATA.experience} icon="experience" />
+              <TimelineEntryList items={resume.experience} icon="experience" />
             </div>
 
             {/* Chapter 03: Skills & Engineering Practice */}
@@ -229,11 +274,11 @@ export const CareerTimeline: React.FC = () => {
                 Skills &amp; Engineering Practice
               </h3>
 
-              {/* 3 Animated Circular SVG Radial Rings */}
+              {/* Animated Circular SVG Radial Rings */}
               <div className="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-3">
-                {CORE_RADIAL_SKILLS.map((skill, idx) => (
+                {resume.radialSkills.map((skill, idx) => (
                   <RadialSkillRing
-                    key={skill.label}
+                    key={skill.id || skill.label}
                     label={skill.label}
                     sub={skill.sub}
                     level={skill.level}
@@ -244,8 +289,8 @@ export const CareerTimeline: React.FC = () => {
 
               {/* Animated Horizontal Competency Bars */}
               <div className="mt-8 grid grid-cols-1 gap-x-10 gap-y-5 rounded-lg border border-[#E4DFD4] bg-[#FBF9F5] p-6 sm:grid-cols-2 sm:p-7">
-                {PROFILE_DATA.skillProficiencies.map((skill, idx) => (
-                  <div key={skill.label}>
+                {resume.competencyBars.map((skill, idx) => (
+                  <div key={skill.id || skill.label}>
                     <div className="flex items-baseline justify-between gap-3 text-sm">
                       <span className="font-medium text-[#141413]">{skill.label}</span>
                       <span className="font-mono-tabular text-xs font-semibold text-[#9A6B2F]">
@@ -272,9 +317,9 @@ export const CareerTimeline: React.FC = () => {
 
               {/* Technical Disciplines Matrix */}
               <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2">
-                {PROFILE_DATA.engineeringFocus.map((focus, idx) => (
+                {resume.focusAreas.map((focus, idx) => (
                   <motion.div
-                    key={focus.index}
+                    key={focus.id || focus.index}
                     initial={{opacity: 0, y: 14}}
                     whileInView={{opacity: 1, y: 0}}
                     viewport={{once: true, amount: 'some'}}
@@ -304,9 +349,9 @@ export const CareerTimeline: React.FC = () => {
                 Honors &amp; Distinctions
               </h3>
               <div className="mt-6 divide-y divide-[#E4DFD4] border-t border-b border-[#E4DFD4]">
-                {PROFILE_DATA.honors.map((honor, idx) => (
+                {resume.honors.map((honor, idx) => (
                   <motion.div
-                    key={honor.title}
+                    key={honor.id || honor.title}
                     initial={{opacity: 0, x: -12}}
                     whileInView={{opacity: 1, x: 0}}
                     viewport={{once: true, amount: 'some'}}

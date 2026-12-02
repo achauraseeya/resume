@@ -2,7 +2,7 @@ import React, {useEffect, useMemo, useRef, useState} from 'react';
 import {motion} from 'motion/react';
 import {X, ArrowLeft, ArrowRight, Check, Copy, ExternalLink} from 'lucide-react';
 import {BlogPost} from '../data/posts';
-import {PROFILE_DATA} from '../data/profile';
+import {useSiteContent} from '../context/SiteContentContext';
 import {renderSanitizedBloggerHtml} from '../utils/safeHtmlRenderer';
 
 interface ArticleReaderModalProps {
@@ -18,6 +18,7 @@ export const ArticleReaderModal: React.FC<ArticleReaderModalProps> = ({
   onClose,
   onSelectPost,
 }) => {
+  const {content} = useSiteContent();
   const [copied, setCopied] = useState(false);
   const [scrollProgress, setScrollProgress] = useState(0);
   const overlayRef = useRef<HTMLDivElement>(null);
@@ -182,9 +183,9 @@ export const ArticleReaderModal: React.FC<ArticleReaderModalProps> = ({
           </h1>
 
           <div className="mt-5 flex items-center gap-3 border-b border-[#E4DFD4] pb-6 text-xs text-[#57534E]">
-            <span className="font-semibold text-[#141413]">{PROFILE_DATA.fullName}</span>
+            <span className="font-semibold text-[#141413]">{content.brand.fullName}</span>
             <span aria-hidden="true">·</span>
-            <span>Structural Engineer &amp; Essayist</span>
+            <span>{content.about.subtitle}</span>
           </div>
 
           <div className="mt-8 max-w-[68ch]">{renderedBody}</div>

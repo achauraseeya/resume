@@ -1,11 +1,13 @@
 import React, {useMemo, useState} from 'react';
 import {AnimatePresence, motion} from 'motion/react';
-import {Search, ArrowRight, BookOpen} from 'lucide-react';
+import {Search, ArrowRight, BookOpen, PenSquare} from 'lucide-react';
 import {BlogPost} from '../data/posts';
+import {useSiteContent} from '../context/SiteContentContext';
 
 interface WritingArchiveProps {
   posts: BlogPost[];
   onSelectPost: (post: BlogPost) => void;
+  onEditSection?: () => void;
 }
 
 function formatEditorialDate(isoDate: string): string {
@@ -51,7 +53,14 @@ const EssayThumbnail: React.FC<{src: string; title: string; className?: string}>
   );
 };
 
-export const WritingArchive: React.FC<WritingArchiveProps> = ({posts, onSelectPost}) => {
+export const WritingArchive: React.FC<WritingArchiveProps> = ({
+  posts,
+  onSelectPost,
+  onEditSection,
+}) => {
+  const {content, isAdmin} = useSiteContent();
+  const {writingSection} = content;
+
   const [selectedCategory, setSelectedCategory] = useState<string>('All');
   const [searchQuery, setSearchQuery] = useState<string>('');
 
@@ -98,15 +107,27 @@ export const WritingArchive: React.FC<WritingArchiveProps> = ({posts, onSelectPo
           className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between"
         >
           <div className="max-w-2xl">
-            <p className="text-xs font-semibold tracking-[0.14em] text-[#9A6B2F] uppercase">
-              Editorial Journal
-            </p>
+            <div className="flex items-center gap-3">
+              <p className="text-xs font-semibold tracking-[0.14em] text-[#9A6B2F] uppercase">
+                {writingSection.eyebrow}
+              </p>
+              {isAdmin && onEditSection && (
+                <button
+                  type="button"
+                  onClick={onEditSection}
+                  className="inline-flex items-center gap-1.5 rounded border border-[#C8A25A] bg-[#090D16] px-2.5 py-0.5 text-[11px] font-semibold text-[#C8A25A] transition-colors hover:bg-[#1E293B]"
+                >
+                  <PenSquare className="h-3 w-3" aria-hidden="true" />
+                  <span>Edit Heading</span>
+                </button>
+              )}
+            </div>
             <h2 className="mt-3 font-serif-display text-3xl font-semibold tracking-tight text-[#141413] sm:text-4xl">
-              Essays on Economics, Geopolitics &amp; Technology
+              {writingSection.heading}
             </h2>
             <p className="mt-3 text-[15.5px] leading-[1.7] text-[#57534E]">
-              Published essays and macro-economic commentary from{' '}
-              <span className="font-semibold text-[#141413]">achaurasiya.com.np</span>.
+              {writingSection.descriptionLead}{' '}
+              <span className="font-semibold text-[#141413]">{writingSection.domainLabel}</span>.
             </p>
           </div>
 

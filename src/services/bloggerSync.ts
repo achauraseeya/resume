@@ -1,6 +1,6 @@
 import {BlogPost, IMPORTED_POSTS} from '../data/posts';
 
-const BLOGGER_FEED_ORIGIN = 'https://www.achaurasiya.com.np';
+const BLOGGER_FEED_ORIGIN = 'https://achaurasiya.com.np';
 
 interface BloggerFeedLink {
   rel?: string;
@@ -24,7 +24,7 @@ interface BloggerFeedEntry {
   georss$featurename?: {$t?: string};
 }
 
-interface BloggerJsonpResponse {
+interface BloggerFeedResponse {
   feed?: {
     entry?: BloggerFeedEntry[];
   };
@@ -71,7 +71,63 @@ function extractSlug(url: string, title: string): string {
   }
 }
 
-export function fetchLiveBloggerPosts(timeoutMs = 5000): Promise<BlogPost[]> {
+function normalizeFeedEntryUrl(rawUrl: string): string {
+  try {
+    const parsed = new URL(rawUrl);
+    if (parsed.hostname === 'www.achaurasiya.com.np') {
+      parsed.hostname = 'achaurasiya.com.np';
+      return parsed.toString();
+    }
+    return rawUrl;
+  } catch {
+    return rawUrl;
+  }
+}
+
+function mergeBloggerEntries(entries: BloggerFeedEntry[]): BlogPost[] {
+  const livePosts: BlogPost[] = entries.map((entry, idx) => {
+    const title = (entry.title?.$t || 'Untitled Essay').trim();
+    const rawUrl = entry.link?.find((l) => l.rel === 'alternate')?.href || BLOGGER_FEED_ORIGIN;
+    const url = normalizeFeedEntryUrl(rawUrl);
+    const contentHtml = entry.content?.$t || entry.summary?.$t || '';
+    const categories =
+      entry.category && entry.category.length > 0
+        ? entry.category.map((c) => c.term || '').filter(Boolean)
+        : ['Commentary'];
+
+    return {
+      id: entry.id?.$t || `live-${idx}`,
+      title,
+      slug: extractSlug(url, title),
+      url,
+      publishedAt: entry.published?.$t || new Date().toISOString(),
+      updatedAt: entry.updated?.$t || new Date().toISOString(),
+      categories,
+      excerpt: createExcerpt(contentHtml),
+      contentHtml,
+      coverImage: upgradeThumbnail(entry.media$thumbnail?.url),
+      readingMinutes: estimateReadingMinutes(contentHtml),
+      location: entry.georss$featurename?.$t || undefined,
+    };
+  });
+
+  // Merge live posts with pre-imported posts by URL/slug so nothing is lost
+  const mergedMap = new Map<string, BlogPost>();
+  for (const p of livePosts) {
+    mergedMap.set(p.slug, p);
+  }
+  for (const p of IMPORTED_POSTS) {
+    if (!mergedMap.has(p.slug)) {
+      mergedMap.set(p.slug, p);
+    }
+  }
+
+  return Array.from(mergedMap.values()).sort(
+    (a, b) => new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime()
+  );
+}
+
+function fetchViaJsonp(timeoutMs = 8000): Promise<BlogPost[]> {
   return new Promise((resolve) => {
     if (typeof window === 'undefined' || typeof document === 'undefined') {
       resolve(IMPORTED_POSTS);
@@ -80,14 +136,20 @@ export function fetchLiveBloggerPosts(timeoutMs = 5000): Promise<BlogPost[]> {
 
     const callbackName = `__bloggerFeedCb_${Date.now()}_${Math.floor(Math.random() * 10000)}`;
     const script = document.createElement('script');
+    const winRecord = window as unknown as Record<string, unknown>;
     let settled = false;
 
     const cleanup = () => {
-      try {
-        delete (window as unknown as Record<string, unknown>)[callbackName];
-      } catch {
-        (window as unknown as Record<string, unknown>)[callbackName] = undefined;
-      }
+      // Keep callback as a safe no-op for 60s so late-arriving cross-origin scripts never throw ReferenceError ("Script error.")
+      winRecord[callbackName] = () => undefined;
+      window.setTimeout(() => {
+        try {
+          delete winRecord[callbackName];
+        } catch {
+          winRecord[callbackName] = undefined;
+        }
+      }, 60000);
+
       if (script.parentNode) {
         script.parentNode.removeChild(script);
       }
@@ -100,61 +162,22 @@ export function fetchLiveBloggerPosts(timeoutMs = 5000): Promise<BlogPost[]> {
       resolve(IMPORTED_POSTS);
     }, timeoutMs);
 
-    (window as unknown as Record<string, unknown>)[callbackName] = (
-      payload: BloggerJsonpResponse
-    ) => {
+    winRecord[callbackName] = (payload: BloggerFeedResponse) => {
       if (settled) return;
       settled = true;
       window.clearTimeout(timer);
       cleanup();
 
-      const entries = payload?.feed?.entry;
-      if (!Array.isArray(entries) || entries.length === 0) {
-        resolve(IMPORTED_POSTS);
-        return;
-      }
-
-      const livePosts: BlogPost[] = entries.map((entry, idx) => {
-        const title = (entry.title?.$t || 'Untitled Essay').trim();
-        const url =
-          entry.link?.find((l) => l.rel === 'alternate')?.href || BLOGGER_FEED_ORIGIN;
-        const contentHtml = entry.content?.$t || entry.summary?.$t || '';
-        const categories =
-          entry.category && entry.category.length > 0
-            ? entry.category.map((c) => c.term || '').filter(Boolean)
-            : ['Commentary'];
-
-        return {
-          id: entry.id?.$t || `live-${idx}`,
-          title,
-          slug: extractSlug(url, title),
-          url,
-          publishedAt: entry.published?.$t || new Date().toISOString(),
-          updatedAt: entry.updated?.$t || new Date().toISOString(),
-          categories,
-          excerpt: createExcerpt(contentHtml),
-          contentHtml,
-          coverImage: upgradeThumbnail(entry.media$thumbnail?.url),
-          readingMinutes: estimateReadingMinutes(contentHtml),
-          location: entry.georss$featurename?.$t || undefined,
-        };
-      });
-
-      // Merge any live posts with pre-imported posts by URL/slug so nothing is ever lost
-      const mergedMap = new Map<string, BlogPost>();
-      for (const p of livePosts) {
-        mergedMap.set(p.slug, p);
-      }
-      for (const p of IMPORTED_POSTS) {
-        if (!mergedMap.has(p.slug)) {
-          mergedMap.set(p.slug, p);
+      try {
+        const entries = payload?.feed?.entry;
+        if (!Array.isArray(entries) || entries.length === 0) {
+          resolve(IMPORTED_POSTS);
+          return;
         }
+        resolve(mergeBloggerEntries(entries));
+      } catch {
+        resolve(IMPORTED_POSTS);
       }
-
-      const merged = Array.from(mergedMap.values()).sort(
-        (a, b) => new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime()
-      );
-      resolve(merged);
     };
 
     script.src = `${BLOGGER_FEED_ORIGIN}/feeds/posts/default?alt=json-in-script&max-results=50&callback=${callbackName}`;
@@ -169,6 +192,54 @@ export function fetchLiveBloggerPosts(timeoutMs = 5000): Promise<BlogPost[]> {
 
     document.body.appendChild(script);
   });
+}
+
+export async function fetchLiveBloggerPosts(timeoutMs = 8000): Promise<BlogPost[]> {
+  if (typeof window === 'undefined') {
+    return IMPORTED_POSTS;
+  }
+
+  const host = window.location.hostname.toLowerCase();
+
+  // Same-origin Fetch when hosted directly on achaurasiya.com.np
+  if (host === 'achaurasiya.com.np' || host.endsWith('.achaurasiya.com.np')) {
+    try {
+      const res = await fetch('/feeds/posts/default?alt=json&max-results=50', {
+        cache: 'no-store',
+      });
+      if (res.ok) {
+        const data = (await res.json()) as BloggerFeedResponse;
+        const entries = data?.feed?.entry;
+        if (Array.isArray(entries) && entries.length > 0) {
+          return mergeBloggerEntries(entries);
+        }
+      }
+    } catch {
+      return IMPORTED_POSTS;
+    }
+    return IMPORTED_POSTS;
+  }
+
+  // Express backend proxy when running in AI Studio preview / local workspace server
+  if (host === 'localhost' || host === '127.0.0.1' || host.endsWith('.run.app')) {
+    try {
+      const res = await fetch('/api/blogger-posts', {cache: 'no-store'});
+      if (res.ok) {
+        const data = (await res.json()) as BloggerFeedResponse;
+        const entries = data?.feed?.entry;
+        if (Array.isArray(entries) && entries.length > 0) {
+          return mergeBloggerEntries(entries);
+        }
+      }
+      if (res.status !== 404) {
+        return IMPORTED_POSTS;
+      }
+    } catch {
+      return IMPORTED_POSTS;
+    }
+  }
+
+  return fetchViaJsonp(timeoutMs);
 }
 
 export function detectInitialPostFromLocation(posts: BlogPost[]): BlogPost | null {

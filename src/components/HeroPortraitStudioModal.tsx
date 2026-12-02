@@ -7,6 +7,7 @@ interface HeroPortraitStudioModalProps {
   open: boolean;
   initialPreviewUrl: string;
   hasCustomPortrait: boolean;
+  overlayLabel?: string;
   onClose: () => void;
   onApply: (dataUrl: string) => void;
   onReset: () => void;
@@ -16,6 +17,7 @@ export const HeroPortraitStudioModal: React.FC<HeroPortraitStudioModalProps> = (
   open,
   initialPreviewUrl,
   hasCustomPortrait,
+  overlayLabel,
   onClose,
   onApply,
   onReset,
@@ -143,9 +145,9 @@ export const HeroPortraitStudioModal: React.FC<HeroPortraitStudioModalProps> = (
                   />
                   <span
                     aria-hidden="true"
-                    className="pointer-events-none absolute inset-x-0 bottom-3 z-20 text-center font-serif-display text-4xl font-semibold tracking-tight text-stroke-dark"
+                    className="pointer-events-none absolute inset-x-0 bottom-3 z-20 text-center font-serif-display text-3xl font-semibold tracking-tight text-stroke-dark"
                   >
-                    Engineer
+                    {overlayLabel || 'Cutout Preview'}
                   </span>
                 </div>
               </div>

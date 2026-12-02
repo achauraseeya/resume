@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-02T18:16:53.554Z",
+  "updatedAt": "2026-12-02T18:45:00.000Z",
   "seo": {
     "title": "Abhishek Kumar Chaurasiya — Structural Engineer",
     "description": "Abhishek Kumar Chaurasiya is an IIT Bombay alumnus who is currently working at Ministry of Infrastructure Development  in Nepal.",
@@ -418,7 +418,8 @@
         "highlights": [
           "Non-linear static and dynamic time-history modeling of irregular RC buildings",
           "Evaluation of retrofit strategies to mitigate torsional amplification under seismic loading"
-        ]
+        ],
+        "logoUrl": "preset:logo-iitb"
       },
       {
         "id": "msrit",
@@ -430,7 +431,8 @@
         "highlights": [
           "Gold Medalist, Best Student Award, Best Achiever Award & Best Project Award",
           "Analytical vibration-mitigation research on Particle Tuned Mass Dampers"
-        ]
+        ],
+        "logoUrl": "preset:logo-msrit"
       },
       {
         "id": "goldengate",
@@ -441,7 +443,8 @@
         "summary": "Higher secondary science concentration building the analytical foundation that earned a national scholarship nomination for undergraduate engineering.",
         "highlights": [
           "Merit nomination for Government of India engineering scholarship"
-        ]
+        ],
+        "logoUrl": "preset:logo-goldengate"
       },
       {
         "id": "kxps",
@@ -452,7 +455,8 @@
         "summary": "Completed foundational schooling in Kathmandu, Nepal.",
         "highlights": [
           "Early interest in architectural engineering and Fazlur Rahman Khan’s structural works"
-        ]
+        ],
+        "logoUrl": "preset:logo-kxps"
       }
     ],
     "experience": [
@@ -467,7 +471,8 @@
           "Structural review and seismic compliance for public and municipal infrastructure",
           "Coordination across multi-disciplinary engineering teams and regional postings",
           "Peer knowledge-sharing and technical capacity initiatives within the engineering batch"
-        ]
+        ],
+        "logoUrl": "preset:logo-moud"
       },
       {
         "id": "spectrum",
@@ -479,7 +484,8 @@
         "highlights": [
           "Structural analysis and reinforcement detailing aligned with Indian seismic codes",
           "Transitioned directly from IIT Bombay postgraduate research into structural consultancy"
-        ]
+        ],
+        "logoUrl": "preset:logo-spectrum"
       },
       {
         "id": "lnt",
@@ -491,7 +497,8 @@
         "highlights": [
           "On-site inspection of structural concreting, formwork systems, and reinforcement schedules",
           "Execution workflow coordination with site planning and quality assurance engineers"
-        ]
+        ],
+        "logoUrl": "preset:logo-lnt"
       }
     ],
     "honors": [

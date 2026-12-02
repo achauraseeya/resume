@@ -1,17 +1,14 @@
 import React, {useState} from 'react';
 import {motion, useScroll, useSpring} from 'motion/react';
-import {Menu, X, ArrowUpRight} from 'lucide-react';
-import {PROFILE_DATA} from '../data/profile';
+import {Menu, X, ArrowUpRight, PenSquare} from 'lucide-react';
+import {useSiteContent} from '../context/SiteContentContext';
 
-const NAV_ITEMS = [
-  {label: 'About', href: '#about'},
-  {label: 'Works', href: '#works'},
-  {label: 'Resume', href: '#experience'},
-  {label: 'Writing', href: '#writing'},
-  {label: 'Contact', href: '#contact'},
-];
+interface TopBarProps {
+  onEditNavigation?: () => void;
+}
 
-export const TopBar: React.FC = () => {
+export const TopBar: React.FC<TopBarProps> = ({onEditNavigation}) => {
+  const {content, isAdmin} = useSiteContent();
   const [mobileOpen, setMobileOpen] = useState(false);
   const {scrollYProgress} = useScroll();
   const scaleX = useSpring(scrollYProgress, {
@@ -19,6 +16,9 @@ export const TopBar: React.FC = () => {
     damping: 28,
     restDelta: 0.001,
   });
+
+  const navItems = content.navigation;
+  const {navWordmark, cvButtonLabel, cvDownloadUrl} = content.brand;
 
   return (
     <header className="sticky top-0 z-40 border-b border-white/10 bg-[#090D16]/90 backdrop-blur-md">
@@ -28,7 +28,7 @@ export const TopBar: React.FC = () => {
           href="#top"
           className="font-comic-brand lowercase text-[2.05rem] sm:text-[2.4rem] leading-none font-bold tracking-tight text-[#C8A25A] transition-colors hover:text-[#DFBE7D] whitespace-nowrap shrink-0 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8A25A]"
         >
-          abhishek
+          {navWordmark}
         </a>
 
         {/* Zone 2: Concise single-line navigation links */}
@@ -36,9 +36,9 @@ export const TopBar: React.FC = () => {
           aria-label="Primary navigation"
           className="hidden md:flex items-center gap-7 text-sm font-medium text-[#CBD5E1]"
         >
-          {NAV_ITEMS.map((item) => (
+          {navItems.map((item) => (
             <a
-              key={item.href}
+              key={item.id || item.href}
               href={item.href}
               className="whitespace-nowrap shrink-0 py-1 transition-colors duration-150 hover:text-[#F8F6F0] hover:underline hover:decoration-[#C8A25A] hover:underline-offset-8 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8A25A] rounded-sm"
             >
@@ -47,17 +47,31 @@ export const TopBar: React.FC = () => {
           ))}
         </nav>
 
-        {/* Zone 3: Single Primary Action */}
-        <div className="flex items-center gap-3 shrink-0">
-          <a
-            href={PROFILE_DATA.cvDownloadUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="hidden sm:inline-flex items-center gap-1.5 rounded-md bg-[#C8A25A] px-4 py-2 text-xs font-semibold tracking-wide text-[#090D16] whitespace-nowrap shrink-0 transition-transform duration-150 hover:bg-[#D9B672] active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8A25A] focus-visible:ring-offset-2 focus-visible:ring-offset-[#090D16]"
-          >
-            <span>Download CV</span>
-            <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-          </a>
+        {/* Zone 3: Primary Action + Admin Quick Edit */}
+        <div className="flex items-center gap-2.5 shrink-0">
+          {isAdmin && onEditNavigation && (
+            <button
+              type="button"
+              onClick={onEditNavigation}
+              title="Edit navigation & SEO settings"
+              className="hidden sm:inline-flex items-center gap-1.5 rounded-md border border-[#C8A25A]/45 bg-[#C8A25A]/10 px-3 py-2 text-xs font-semibold text-[#C8A25A] transition-colors hover:bg-[#C8A25A]/20"
+            >
+              <PenSquare className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Edit Site</span>
+            </button>
+          )}
+
+          {cvDownloadUrl && (
+            <a
+              href={cvDownloadUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hidden sm:inline-flex items-center gap-1.5 rounded-md bg-[#C8A25A] px-4 py-2 text-xs font-semibold tracking-wide text-[#090D16] whitespace-nowrap shrink-0 transition-transform duration-150 hover:bg-[#D9B672] active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8A25A] focus-visible:ring-offset-2 focus-visible:ring-offset-[#090D16]"
+            >
+              <span>{cvButtonLabel}</span>
+              <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </a>
+          )}
 
           <button
             type="button"
@@ -81,9 +95,9 @@ export const TopBar: React.FC = () => {
       {mobileOpen && (
         <div className="border-t border-white/10 bg-[#090D16] px-6 py-4 md:hidden">
           <nav aria-label="Mobile navigation" className="flex flex-col gap-1">
-            {NAV_ITEMS.map((item) => (
+            {navItems.map((item) => (
               <a
-                key={item.href}
+                key={item.id || item.href}
                 href={item.href}
                 onClick={() => setMobileOpen(false)}
                 className="flex min-h-[44px] items-center text-sm font-medium text-[#E2E8F0] border-b border-white/10 last:border-b-0"
@@ -91,16 +105,31 @@ export const TopBar: React.FC = () => {
                 {item.label}
               </a>
             ))}
-            <a
-              href={PROFILE_DATA.cvDownloadUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={() => setMobileOpen(false)}
-              className="mt-3 inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-md bg-[#C8A25A] px-4 py-2.5 text-sm font-semibold text-[#090D16]"
-            >
-              <span>Download CV</span>
-              <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-            </a>
+            {isAdmin && onEditNavigation && (
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileOpen(false);
+                  onEditNavigation();
+                }}
+                className="mt-2 inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-md border border-[#C8A25A]/45 bg-[#C8A25A]/10 px-4 py-2 text-sm font-semibold text-[#C8A25A]"
+              >
+                <PenSquare className="h-4 w-4" aria-hidden="true" />
+                <span>Edit Site</span>
+              </button>
+            )}
+            {cvDownloadUrl && (
+              <a
+                href={cvDownloadUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => setMobileOpen(false)}
+                className="mt-3 inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-md bg-[#C8A25A] px-4 py-2.5 text-sm font-semibold text-[#090D16]"
+              >
+                <span>{cvButtonLabel}</span>
+                <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+              </a>
+            )}
           </nav>
         </div>
       )}

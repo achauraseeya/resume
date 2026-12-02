@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-02T18:02:19.545Z",
+  "updatedAt": "2026-12-02T18:15:47.607Z",
   "seo": {
     "title": "Abhishek Kumar Chaurasiya — Structural Engineer",
     "description": "Abhishek Kumar Chaurasiya is an IIT Bombay alumnus who is currently working at Ministry of Infrastructure Development  in Nepal.",
@@ -533,27 +533,19 @@
     "items": [
       {
         "id": "akash-soni",
-        "name": "Akash Soni",
-        "role": "Research Colleague & Fellow Student",
+        "name": "Mukesh Yadav",
+        "role": "Co-worker",
         "quote": "Abhishek is proactive, result-oriented, responsible, and technically sound. He commits full energy to every structural design challenge and carries an extraordinary drive to deepen his engineering knowledge.",
         "initials": "AS",
-        "photoUrl": "https://i.imghippo.com/files/lq67C1714441526.jpg"
+        "photoUrl": "assets/uploads/colleague-akash-soni-1796235347718.png"
       },
       {
         "id": "akash-das",
-        "name": "Akash Das",
-        "role": "Creative Collaborator",
+        "name": "Pramod Sah",
+        "role": "Co-worker",
         "quote": "He believes in doing every piece of work with a high level of precision. Genuinely sincere as a team leader, he recognizes his own limits clearly and works to overcome them before anyone else notices.",
         "initials": "AD",
-        "photoUrl": "https://i.imghippo.com/files/o7wyI1714441556.jpg"
-      },
-      {
-        "id": "sarita",
-        "name": "Sarita",
-        "role": "Angel Investor",
-        "quote": "When it comes to trust, dependability, and thoughtful execution, Abhishek is someone you can rely on without hesitation.",
-        "initials": "SR",
-        "photoUrl": "https://i.imghippo.com/files/LWT1t1714441584.jpg"
+        "photoUrl": "assets/uploads/colleague-akash-das-1796235352260.png"
       }
     ]
   },

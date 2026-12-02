@@ -90,6 +90,13 @@
       s.type = "module";
       s.crossOrigin = "anonymous";
       s.src = _b + "/assets/index.js";
+      s.onerror = function() {
+        var st = document.getElementById("loader-status");
+        if (st) {
+          st.textContent = "Bundle unavailable — verify GitHub Pages deployment.";
+          st.style.display = "block";
+        }
+      };
       h.appendChild(s);
     })();
     /*]]>*/
@@ -117,6 +124,7 @@
         <div style='width: 100%; height: 2px; background: rgba(255,255,255,0.12); overflow: hidden; border-radius: 999px; margin-top: 18px;'>
           <div style='width: 45%; height: 100%; background: #C8A25A; animation: loaderSlide 1.1s ease-in-out infinite;'></div>
         </div>
+        <p id='loader-status' style='display: none; margin: 14px 0 0 0; font-size: 0.78rem; color: #94A3B8;'></p>
         <style>
           @keyframes loaderSlide {
             0% { transform: translateX(-100%); }

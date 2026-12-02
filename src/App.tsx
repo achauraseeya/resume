@@ -44,9 +44,36 @@ function AppContent() {
   } = useSiteContent();
 
   const [posts, setPosts] = useState<BlogPost[]>(IMPORTED_POSTS);
-  const [activePost, setActivePost] = useState<BlogPost | null>(() =>
-    detectInitialPostFromLocation(IMPORTED_POSTS)
-  );
+  const [activePost, setActivePost] = useState<BlogPost | null>(() => {
+    const initial = detectInitialPostFromLocation(IMPORTED_POSTS);
+    if (initial) return initial;
+    if (typeof window !== 'undefined') {
+      const pathname = window.location.pathname.toLowerCase();
+      if (pathname.includes('/p/about') || pathname.includes('about-abhishek-chaurasiya')) {
+        return {
+          id: 'about-abhishek-chaurasiya',
+          title: 'About Abhishek Chaurasiya',
+          slug: '/p/about-abhishek-chaurasiya.html',
+          url: window.location.href,
+          publishedAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString(),
+          categories: ['Biography'],
+          excerpt: 'Structural Engineer & Bureaucrat at Ministry of Urban Development, Government of Nepal. Graduate of IIT Bombay and MSRIT Gold Medalist.',
+          contentHtml: `
+            <h2>Hello, I’m Abhishek.</h2>
+            <p><strong>Structural Engineer & Bureaucrat</strong></p>
+            <p>Born in 1997 in Jeetpur to Sunil Prasad Chaurasiya and Rita Devi Chaurasiya, I spent my formative years in Kathmandu—completing schooling at Kathmandu Xavier’s Public School and higher secondary studies at Goldengate International College while travelling extensively across India. Early inspiration from the structural philosophy of Fazlur Rahman Khan drew me toward civil and structural engineering.</p>
+            <p>Following strong performance in higher secondary school, I was nominated for a prestigious Government of India scholarship to pursue Civil Engineering at M.S. Ramaiah Institute of Technology (MSRIT), Bangalore. Graduating in the top 2% of my cohort, I was conferred the Civil Engineering Gold Medal alongside the Best Achiever Award, Best Student Award, Best Project Award, and Punctuality Award. Under Prof. Prashant Sunagar, I developed an analytical model for Particle Tuned Mass Dampers.</p>
+            <p>I subsequently completed my M.Tech in Structural Engineering at the Indian Institute of Technology (IIT) Bombay in 2022, conducting thesis research on the performance assessment and seismic retrofit of torsionally irregular structures under Prof. Meera Raghunandan. After working with Spectrum Techno Consultants in Mumbai, I joined the Ministry of Urban Development, Government of Nepal, where I serve as a Government Engineer.</p>
+            <p>Beyond structural engineering, I maintain an enduring interest in global macroeconomics, public debt, South Asian geopolitics, and financial literacy—having founded the fintech publication StartupBuzz at MSRIT and co-built SharezaNepal during my postgraduate years at IIT Bombay.</p>
+          `,
+          coverImage: 'https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEh-Rh1sGLcX14eVFeBueRUBaEac0iuDQbLv0pUAp5cMaDCAJV4V99mB1ITc51iIMqdPubADVmlrVtvJ4WSWADSoBPMAjELS4xjX5aPutnR6825QU-x9zjCwJ5PmeZ30ZQ/s800/29664941_1905707182836135_6914676814031836137_o.jpg',
+          readingMinutes: 4,
+        };
+      }
+    }
+    return null;
+  });
   const [authModalOpen, setAuthModalOpen] = useState(false);
   const [editorOpen, setEditorOpen] = useState(false);
   const [editorTab, setEditorTab] = useState<EditorTab>('seo');

@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-02T17:53:09.763Z",
+  "updatedAt": "2026-12-02T17:56:38.978Z",
   "seo": {
     "title": "Abhishek Kumar Chaurasiya — Structural Engineer",
     "description": "Abhishek Kumar Chaurasiya is an IIT Bombay alumnus who is currently working at Ministry of Infrastructure Development  in Nepal.",
@@ -52,10 +52,10 @@
   "hero": {
     "coordinates": "27.7172° N · 85.3240° E · Nepal",
     "greetingEyebrow": "Hey! I Am",
-    "displayName": "Abhishek Chaurasiya",
+    "displayName": "Abhishek Kumar Chaurasiya",
     "portraitImage": "preset:hero-cutout",
     "portraitFinish": "monochrome",
-    "summaryBio": "Structural Engineer (IIT Bombay, MSRIT Gold Medalist) serving at Nepal’s Ministry of Urban Development—designing resilient infrastructure and writing on macroeconomics & South Asian geopolitics.",
+    "summaryBio": "Structural Engineer (IIT Bombay, MSRIT Gold Medalist) serving at Nepal’s Ministry of Infrastructure Development—designing resilient infrastructure and writing on macroeconomics & South Asian geopolitics.",
     "ctaLabel": "Download CV",
     "roleSlides": [
       {
@@ -67,8 +67,8 @@
       },
       {
         "id": "moud",
-        "title": "Government Civil Servant",
-        "subtitle": "Engineer · Ministry of Urban Development, Government of Nepal",
+        "title": "Bureaucrat",
+        "subtitle": "Engineer · Ministry of Infrastructure Development, Government of Nepal",
         "gradientClass": "from-[#047857] via-[#0D9488] to-[#2563EB]",
         "accentBarClass": "bg-gradient-to-r from-[#059669] to-[#2563EB]"
       },
@@ -81,7 +81,7 @@
       },
       {
         "id": "writer",
-        "title": "Essayist & Policy Analyst",
+        "title": "Analyst",
         "subtitle": "Macroeconomics, Sovereign Debt & South Asian Geopolitics",
         "gradientClass": "from-[#4338CA] via-[#9333EA] to-[#D97706]",
         "accentBarClass": "bg-gradient-to-r from-[#4F46E5] to-[#D97706]"
@@ -89,7 +89,7 @@
     ],
     "metrics": [
       {
-        "value": "6",
+        "value": "200+",
         "label": "Engineering Projects"
       },
       {
@@ -102,13 +102,13 @@
       },
       {
         "value": "8",
-        "label": "Long-Form Essays"
+        "label": "Articles"
       }
     ],
     "marqueeItems": [
-      "Er. Abhishek Kumar Chaurasiya",
+      "Abhishek Kumar Chaurasiya",
       "Structural Engineer",
-      "Ministry of Urban Development, Nepal",
+      "Ministry of Infrastructure Development, Nepal",
       "M.Tech, IIT Bombay",
       "Gold Medalist, MSRIT",
       "Performance-Based Seismic Design",

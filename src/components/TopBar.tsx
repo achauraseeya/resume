@@ -36,15 +36,19 @@ export const TopBar: React.FC<TopBarProps> = ({onEditNavigation}) => {
           aria-label="Primary navigation"
           className="hidden md:flex items-center gap-7 text-sm font-medium text-[#CBD5E1]"
         >
-          {navItems.map((item) => (
-            <a
-              key={item.id || item.href}
-              href={item.href}
-              className="whitespace-nowrap shrink-0 py-1 transition-colors duration-150 hover:text-[#F8F6F0] hover:underline hover:decoration-[#C8A25A] hover:underline-offset-8 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8A25A] rounded-sm"
-            >
-              {item.label}
-            </a>
-          ))}
+          {navItems.map((item) => {
+            const isExternal = /^https?:\/\//i.test(item.href);
+            return (
+              <a
+                key={item.id || item.href}
+                href={item.href}
+                {...(isExternal ? {target: '_blank', rel: 'noopener noreferrer'} : {})}
+                className="whitespace-nowrap shrink-0 py-1 transition-colors duration-150 hover:text-[#F8F6F0] hover:underline hover:decoration-[#C8A25A] hover:underline-offset-8 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8A25A] rounded-sm"
+              >
+                {item.label}
+              </a>
+            );
+          })}
         </nav>
 
         {/* Zone 3: Primary Action + Admin Quick Edit */}
@@ -95,16 +99,20 @@ export const TopBar: React.FC<TopBarProps> = ({onEditNavigation}) => {
       {mobileOpen && (
         <div className="border-t border-white/10 bg-[#090D16] px-6 py-4 md:hidden">
           <nav aria-label="Mobile navigation" className="flex flex-col gap-1">
-            {navItems.map((item) => (
-              <a
-                key={item.id || item.href}
-                href={item.href}
-                onClick={() => setMobileOpen(false)}
-                className="flex min-h-[44px] items-center text-sm font-medium text-[#E2E8F0] border-b border-white/10 last:border-b-0"
-              >
-                {item.label}
-              </a>
-            ))}
+            {navItems.map((item) => {
+              const isExternal = /^https?:\/\//i.test(item.href);
+              return (
+                <a
+                  key={item.id || item.href}
+                  href={item.href}
+                  {...(isExternal ? {target: '_blank', rel: 'noopener noreferrer'} : {})}
+                  onClick={() => setMobileOpen(false)}
+                  className="flex min-h-[44px] items-center text-sm font-medium text-[#E2E8F0] border-b border-white/10 last:border-b-0"
+                >
+                  {item.label}
+                </a>
+              );
+            })}
             {isAdmin && onEditNavigation && (
               <button
                 type="button"

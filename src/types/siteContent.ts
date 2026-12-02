@@ -132,6 +132,8 @@ export interface SiteContent {
     portraitFinish: 'monochrome' | 'natural' | 'duotone';
     summaryBio: string;
     ctaLabel: string;
+    aboutCtaLabel?: string;
+    aboutCtaUrl?: string;
     roleSlides: HeroRoleSlide[];
     metrics: HeroMetricItem[];
     marqueeItems: string[];

@@ -237,6 +237,10 @@ export default defineConfig(() => {
           if (error) return;
           const distDir = path.resolve(import.meta.dirname, 'dist');
           optimizeBuiltUploadImages(distDir);
+          const xmlSrc = path.resolve(import.meta.dirname, 'blogger-theme.xml');
+          if (fs.existsSync(xmlSrc)) {
+            fs.copyFileSync(xmlSrc, path.join(distDir, 'blogger-theme.xml'));
+          }
         },
       },
     ],

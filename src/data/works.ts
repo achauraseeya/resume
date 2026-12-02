@@ -1,9 +1,9 @@
-import caseRetrofitImg from '../assets/images/case_seismic_retrofit_1796223898496.jpg';
-import caseDynamicsImg from '../assets/images/case_structural_dynamics_1796223899088.jpg';
-import heroBridgeImg from '../assets/images/hero_nepal_infrastructure_1796143144528.jpg';
-import heroAtriumImg from '../assets/images/hero_structural_architecture_1796141885272.jpg';
-import draftingDeskImg from '../assets/images/engineering_seismic_study_1796141885318.jpg';
-import heroStudyImg from '../assets/images/hero_editorial_study_1796143145509.jpg';
+import caseRetrofitImg from '../assets/images/case_seismic_retrofit_1796223898496.webp';
+import caseDynamicsImg from '../assets/images/case_structural_dynamics_1796223899088.webp';
+import heroBridgeImg from '../assets/images/hero_nepal_infrastructure_1796143144528.webp';
+import heroAtriumImg from '../assets/images/hero_structural_architecture_1796141885272.webp';
+import draftingDeskImg from '../assets/images/engineering_seismic_study_1796141885318.webp';
+import heroStudyImg from '../assets/images/hero_editorial_study_1796143145509.webp';
 
 export interface EngineeringWorkItem {
   id: string;

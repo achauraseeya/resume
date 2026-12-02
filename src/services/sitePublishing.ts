@@ -513,7 +513,7 @@ export async function applyGitHubWorkspaceSync(
   } catch {
     return {
       ok: false,
-      message: 'Failed to sync repository files to AI Studio workspace.',
+      message: 'Failed to sync repository files to local workspace.',
     };
   }
 }

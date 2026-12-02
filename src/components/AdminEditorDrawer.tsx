@@ -2,6 +2,7 @@ import React, {useEffect, useRef, useState} from 'react';
 import {AnimatePresence, motion} from 'motion/react';
 import {
   CheckCircle2,
+  Download,
   FolderSync,
   LogOut,
   Plus,
@@ -631,6 +632,38 @@ export const AdminEditorDrawer: React.FC<AdminEditorDrawerProps> = ({
                           className={inputCls}
                         />
                       </div>
+                      <div>
+                        <label className={labelCls}>About Me Button Label</label>
+                        <input
+                          type="text"
+                          value={draft.hero.aboutCtaLabel ?? 'About Me'}
+                          onChange={(e) =>
+                            applyDraft((p) => ({
+                              ...p,
+                              hero: {...p.hero, aboutCtaLabel: e.target.value},
+                            }))
+                          }
+                          className={inputCls}
+                        />
+                      </div>
+                      <div>
+                        <label className={labelCls}>About Me Page URL</label>
+                        <input
+                          type="url"
+                          value={
+                            draft.hero.aboutCtaUrl ??
+                            'https://www.achaurasiya.com.np/p/about-abhishek-chaurasiya.html'
+                          }
+                          onChange={(e) =>
+                            applyDraft((p) => ({
+                              ...p,
+                              hero: {...p.hero, aboutCtaUrl: e.target.value},
+                            }))
+                          }
+                          placeholder="https://www.achaurasiya.com.np/p/about-abhishek-chaurasiya.html"
+                          className={inputCls}
+                        />
+                      </div>
                     </div>
                     <div>
                       <label className={labelCls}>Summary Bio</label>
@@ -786,6 +819,7 @@ export const AdminEditorDrawer: React.FC<AdminEditorDrawerProps> = ({
                                 },
                               }))
                             }
+                            placeholder="e.g. 200+"
                             className={`${inputCls} col-span-4 mt-0`}
                           />
                           <input
@@ -2597,18 +2631,39 @@ export const AdminEditorDrawer: React.FC<AdminEditorDrawerProps> = ({
                 </div>
               )}
 
-              {/* TAB 8: GITHUB -> AI STUDIO SYNC */}
+              {/* TAB 8: GITHUB -> WORKSPACE SYNC */}
               {activeTab === 'sync' && (
                 <div className="space-y-4">
+                  <div className={cardCls}>
+                    <div className="flex items-center justify-between gap-3">
+                      <div>
+                        <h3 className="text-xs font-semibold tracking-wider text-[#C8A25A] uppercase">
+                          Blogger XML Template
+                        </h3>
+                        <p className="mt-1 text-xs text-[#94A3B8]">
+                          Download the latest Blogger XML theme file to upload under Blogger Theme → Edit HTML.
+                        </p>
+                      </div>
+                      <a
+                        href="./blogger-theme.xml"
+                        download="blogger-theme.xml"
+                        className="inline-flex min-h-[38px] shrink-0 items-center gap-1.5 rounded bg-[#C8A25A] px-3.5 py-2 text-xs font-semibold text-[#090D16] transition-colors hover:bg-[#DFBE7D]"
+                      >
+                        <Download className="h-3.5 w-3.5" aria-hidden="true" />
+                        <span>Download XML</span>
+                      </a>
+                    </div>
+                  </div>
+
                   <div className={cardCls}>
                     <div className="flex items-start justify-between gap-3">
                       <div>
                         <h3 className="text-xs font-semibold tracking-wider text-[#C8A25A] uppercase">
-                          GitHub → AI Studio Two-Way Sync
+                          GitHub Repository Two-Way Sync
                         </h3>
                         <p className="mt-1 text-xs text-[#94A3B8]">
                           {workspaceSyncAvailable
-                            ? 'Pull any content edits, uploaded images, SEO updates, HTML, or code commits made in GitHub straight into this AI Studio workspace.'
+                            ? 'Pull any content edits, uploaded images, SEO updates, HTML, or code commits made in GitHub straight into this local workspace.'
                             : 'Pull the latest published site-content.json and uploaded assets from GitHub into this live editor.'}
                         </p>
                       </div>
@@ -2680,7 +2735,7 @@ export const AdminEditorDrawer: React.FC<AdminEditorDrawerProps> = ({
                           {isSyncingFromGitHub
                             ? 'Syncing Changes...'
                             : workspaceSyncAvailable
-                            ? 'Sync All Changes to AI Studio'
+                            ? 'Sync All Changes to Workspace'
                             : 'Load Latest Content from GitHub'}
                         </span>
                       </button>
@@ -2719,7 +2774,7 @@ export const AdminEditorDrawer: React.FC<AdminEditorDrawerProps> = ({
                                 }`}
                               >
                                 {syncPreview.inSync
-                                  ? 'AI Studio Up to Date'
+                                  ? 'Workspace Up to Date'
                                   : `${
                                       (syncPreview.modified?.length || 0) +
                                       (syncPreview.added?.length || 0) +
@@ -2763,7 +2818,7 @@ export const AdminEditorDrawer: React.FC<AdminEditorDrawerProps> = ({
                             syncPreview.deletedFromRemote.length > 0 && (
                               <div>
                                 <h4 className="text-[11px] font-semibold text-[#FCA5A5] uppercase">
-                                  Only in Local AI Studio ({syncPreview.deletedFromRemote.length})
+                                  Only in Local Workspace ({syncPreview.deletedFromRemote.length})
                                 </h4>
                                 <ul className="mt-1.5 max-h-32 space-y-1 overflow-y-auto rounded border border-white/10 bg-[#090D16] p-2.5 font-mono-tabular text-[11px] text-[#94A3B8]">
                                   {syncPreview.deletedFromRemote.map((filePath) => (

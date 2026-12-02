@@ -92,6 +92,15 @@ export const HeroSection: React.FC<HeroSectionProps> = ({postCount, onEditSectio
     return m;
   });
 
+  const navAboutHref = content.navigation.find((item) =>
+    item.label.toLowerCase().includes('about') && /^https?:\/\//i.test(item.href)
+  )?.href;
+  const aboutMeUrl =
+    hero.aboutCtaUrl?.trim() ||
+    navAboutHref ||
+    'https://www.achaurasiya.com.np/p/about-abhishek-chaurasiya.html';
+  const aboutMeLabel = hero.aboutCtaLabel?.trim() || 'About Me';
+
   return (
     <section
       id="top"
@@ -297,8 +306,8 @@ export const HeroSection: React.FC<HeroSectionProps> = ({postCount, onEditSectio
             {hero.summaryBio}
           </p>
 
-          {brand.cvDownloadUrl && (
-            <div className="flex flex-wrap items-center justify-center shrink-0">
+          <div className="flex flex-wrap items-center justify-center gap-3 shrink-0">
+            {brand.cvDownloadUrl && (
               <a
                 href={brand.cvDownloadUrl}
                 target="_blank"
@@ -308,31 +317,40 @@ export const HeroSection: React.FC<HeroSectionProps> = ({postCount, onEditSectio
                 <span>{hero.ctaLabel || brand.cvButtonLabel}</span>
                 <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
               </a>
-            </div>
-          )}
+            )}
+
+            {aboutMeUrl && (
+              <a
+                href={aboutMeUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-[44px] items-center gap-2 rounded-md border border-[#D6CEBE] bg-white px-5 py-2.5 text-xs font-semibold tracking-wide text-[#090D16] whitespace-nowrap shadow-xs transition-colors duration-150 hover:border-[#090D16] hover:bg-[#FBF9F5] active:scale-[0.97]"
+              >
+                <span>{aboutMeLabel}</span>
+                <ArrowUpRight className="h-3.5 w-3.5 text-[#9A6B2F]" aria-hidden="true" />
+              </a>
+            )}
+          </div>
         </motion.div>
 
         {/* Bottom Strip: Count-Up Metrics + Ronaldo Centered Diamond Scroll Cue */}
         <div className="relative z-20 mt-8 flex flex-col items-center gap-8 border-t border-[#E4DFD4]/85 pt-7 md:flex-row md:justify-between">
           <div className="grid w-full grid-cols-2 gap-6 sm:grid-cols-4 md:flex-1">
-            {metrics.map((metric, idx) => {
-              const numeric = parseInt(metric.value, 10) || 0;
-              return (
-                <motion.div
-                  key={`${metric.label}-${idx}`}
-                  initial={{opacity: 0, y: 12}}
-                  whileInView={{opacity: 1, y: 0}}
-                  viewport={{once: true, amount: 'some'}}
-                  transition={{duration: 0.4, delay: idx * 0.06}}
-                  className="flex flex-col text-center md:text-left"
-                >
-                  <span className="font-mono-tabular text-2xl font-semibold text-[#141413] sm:text-3xl">
-                    <AnimatedCounter target={numeric} />
-                  </span>
-                  <span className="mt-0.5 text-xs font-medium text-[#57534E]">{metric.label}</span>
-                </motion.div>
-              );
-            })}
+            {metrics.map((metric, idx) => (
+              <motion.div
+                key={`${metric.label}-${idx}`}
+                initial={{opacity: 0, y: 12}}
+                whileInView={{opacity: 1, y: 0}}
+                viewport={{once: true, amount: 'some'}}
+                transition={{duration: 0.4, delay: idx * 0.06}}
+                className="flex flex-col text-center md:text-left"
+              >
+                <span className="font-mono-tabular text-2xl font-semibold text-[#141413] sm:text-3xl">
+                  <AnimatedCounter value={metric.value} />
+                </span>
+                <span className="mt-0.5 text-xs font-medium text-[#57534E]">{metric.label}</span>
+              </motion.div>
+            ))}
           </div>
 
           <a

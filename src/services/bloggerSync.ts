@@ -220,7 +220,7 @@ export async function fetchLiveBloggerPosts(timeoutMs = 8000): Promise<BlogPost[
     return IMPORTED_POSTS;
   }
 
-  // Express backend proxy when running in AI Studio preview / local workspace server
+  // Express backend proxy when running in local workspace dev server
   if (host === 'localhost' || host === '127.0.0.1' || host.endsWith('.run.app')) {
     try {
       const res = await fetch('/api/blogger-posts', {cache: 'no-store'});

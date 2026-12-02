@@ -223,9 +223,10 @@ function injectSeoFromSiteContent(): Plugin {
   };
 }
 
-export default defineConfig(() => {
+export default defineConfig(({command}) => {
+  const isProd = command === 'build';
   return {
-    base: './',
+    base: isProd ? 'https://achauraseeya.github.io/resume/' : './',
     plugins: [
       react(),
       tailwindcss(),

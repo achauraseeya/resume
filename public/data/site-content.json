@@ -1,0 +1,592 @@
+{
+  "updatedAt": "2026-12-02T17:53:09.763Z",
+  "seo": {
+    "title": "Abhishek Kumar Chaurasiya — Structural Engineer",
+    "description": "Abhishek Kumar Chaurasiya is an IIT Bombay alumnus who is currently working at Ministry of Infrastructure Development  in Nepal.",
+    "keywords": "Abhishek Kumar Chaurasiya, Chaurasiya, Chaurasia, Abhishek, Abhisek, Abhishek Kumar Chaurasia, Chourasia, Nepal, Top Civil/Structural Engineer in Nepal, Structural Engineer Nepal, IIT Bombay, MSRIT Gold Medalist, Ministry of Urban Development Nepal, Performance Based Structural Design, Seismic Hazard Assessment, achaurasiya",
+    "author": "Abhishek Kumar Chaurasiya",
+    "siteUrl": "https://achaurasiya.com.np/",
+    "ogImage": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEh-Rh1sGLcX14eVFeBueRUBaEac0iuDQbLv0pUAp5cMaDCAJV4V99mB1ITc51iIMqdPubADVmlrVtvJ4WSWADSoBPMAjELS4xjX5aPutnR6825QU-x9zjCwJ5PmeZ30ZQ/s800/29664941_1905707182836135_6914676814031836137_o.jpg",
+    "jobTitle": "Structural Engineer",
+    "worksFor": "Ministry of Infrastructure Development, Government of Nepal",
+    "alumni": [
+      "Indian Institute of Technology Bombay",
+      "M.S. Ramaiah Institute of Technology"
+    ]
+  },
+  "brand": {
+    "navWordmark": "abhishek",
+    "fullName": "Abhishek Kumar Chaurasiya",
+    "cvButtonLabel": "Download CV",
+    "cvDownloadUrl": "https://drive.google.com/file/d/15QuzNuJDc9epTWiF5LlZCRFqKKtCKRM9/view?usp=sharing",
+    "footerLocation": "Birgunj & Kathmandu, Nepal",
+    "copyrightName": "Abhishek Kumar Chaurasiya"
+  },
+  "navigation": [
+    {
+      "id": "works",
+      "label": "Works",
+      "href": "#works"
+    },
+    {
+      "id": "experience",
+      "label": "Resume",
+      "href": "#experience"
+    },
+    {
+      "id": "writing",
+      "label": "Writing",
+      "href": "#writing"
+    },
+    {
+      "id": "contact",
+      "label": "Contact",
+      "href": "#contact"
+    },
+    {
+      "id": "nav-1796233906742",
+      "label": "About me",
+      "href": "https://www.achaurasiya.com.np/p/about-abhishek-chaurasiya.html"
+    }
+  ],
+  "hero": {
+    "coordinates": "27.7172° N · 85.3240° E · Nepal",
+    "greetingEyebrow": "Hey! I Am",
+    "displayName": "Abhishek Chaurasiya",
+    "portraitImage": "preset:hero-cutout",
+    "portraitFinish": "monochrome",
+    "summaryBio": "Structural Engineer (IIT Bombay, MSRIT Gold Medalist) serving at Nepal’s Ministry of Urban Development—designing resilient infrastructure and writing on macroeconomics & South Asian geopolitics.",
+    "ctaLabel": "Download CV",
+    "roleSlides": [
+      {
+        "id": "structural",
+        "title": "Structural Engineer",
+        "subtitle": "Seismic Retrofit & Performance-Based Design · IIT Bombay",
+        "gradientClass": "from-[#1D4ED8] via-[#6D28D9] to-[#DB2777]",
+        "accentBarClass": "bg-gradient-to-r from-[#2563EB] to-[#DB2777]"
+      },
+      {
+        "id": "moud",
+        "title": "Government Civil Servant",
+        "subtitle": "Engineer · Ministry of Urban Development, Government of Nepal",
+        "gradientClass": "from-[#047857] via-[#0D9488] to-[#2563EB]",
+        "accentBarClass": "bg-gradient-to-r from-[#059669] to-[#2563EB]"
+      },
+      {
+        "id": "msrit",
+        "title": "MSRIT Gold Medalist",
+        "subtitle": "Top 2% Graduate · Particle Tuned Mass Damper Research",
+        "gradientClass": "from-[#B45309] via-[#E11D48] to-[#7C3AED]",
+        "accentBarClass": "bg-gradient-to-r from-[#D97706] to-[#E11D48]"
+      },
+      {
+        "id": "writer",
+        "title": "Essayist & Policy Analyst",
+        "subtitle": "Macroeconomics, Sovereign Debt & South Asian Geopolitics",
+        "gradientClass": "from-[#4338CA] via-[#9333EA] to-[#D97706]",
+        "accentBarClass": "bg-gradient-to-r from-[#4F46E5] to-[#D97706]"
+      }
+    ],
+    "metrics": [
+      {
+        "value": "6",
+        "label": "Engineering Projects"
+      },
+      {
+        "value": "4",
+        "label": "Research & Publications"
+      },
+      {
+        "value": "6",
+        "label": "Academic & Civic Awards"
+      },
+      {
+        "value": "8",
+        "label": "Long-Form Essays"
+      }
+    ],
+    "marqueeItems": [
+      "Er. Abhishek Kumar Chaurasiya",
+      "Structural Engineer",
+      "Ministry of Urban Development, Nepal",
+      "M.Tech, IIT Bombay",
+      "Gold Medalist, MSRIT",
+      "Performance-Based Seismic Design",
+      "Macroeconomics & Geopolitics"
+    ]
+  },
+  "about": {
+    "eyebrow": "About Me",
+    "heading": "Hello, I’m Abhishek.",
+    "pronunciation": "[ə.bʰiː.ʂæː.k kuː.mɑː.r tʃɔː.r.siː.jɑː]",
+    "subtitle": "Structural Engineer & Government Civil Servant",
+    "paragraphs": [
+      "Born in 1997 in Jeetpur to Sunil Prasad Chaurasiya and Rita Devi Chaurasiya, I spent my formative years in Kathmandu—completing schooling at Kathmandu Xavier’s Public School and higher secondary studies at Goldengate International College while travelling extensively across India. Early inspiration from the structural philosophy of Fazlur Rahman Khan drew me toward civil and structural engineering.",
+      "Following strong performance in higher secondary school, I was nominated for a prestigious Government of India scholarship to pursue Civil Engineering at M.S. Ramaiah Institute of Technology (MSRIT), Bangalore. Graduating in the top 2% of my cohort, I was conferred the Civil Engineering Gold Medal alongside the Best Achiever Award, Best Student Award, Best Project Award, and Punctuality Award. Under Prof. Prashant Sunagar, I developed an analytical model for Particle Tuned Mass Dampers.",
+      "I subsequently completed my M.Tech in Structural Engineering at the Indian Institute of Technology (IIT) Bombay in 2022, conducting thesis research on the performance assessment and seismic retrofit of torsionally irregular structures under Prof. Meera Raghunandan. After working with Spectrum Techno Consultants in Mumbai, I joined the Ministry of Urban Development, Government of Nepal, where I serve as a Government Engineer.",
+      "Beyond structural engineering, I maintain an enduring interest in global macroeconomics, public debt, South Asian geopolitics, and financial literacy—having founded the fintech publication StartupBuzz at MSRIT and co-built SharezaNepal during my postgraduate years at IIT Bombay."
+    ],
+    "figureImage": "preset:drafting-desk",
+    "figureImageAlt": "Structural engineering blueprints and brass scale ruler on drafting desk",
+    "figureCaption": "Seismic research & civic structural practice",
+    "figureTag": "IITB · MSRIT",
+    "highlights": [
+      {
+        "id": "appointment",
+        "eyebrow": "Current Appointment",
+        "title": "Engineer, Ministry of Urban Development",
+        "subtitle": "Government of Nepal · Sep 2022 — Present"
+      },
+      {
+        "id": "pg-advisor",
+        "eyebrow": "Postgraduate Research Guidance",
+        "title": "Prof. Meera Raghunandan",
+        "subtitle": "Indian Institute of Technology (IIT) Bombay"
+      },
+      {
+        "id": "ug-advisor",
+        "eyebrow": "Undergraduate Thesis Guidance",
+        "title": "Prof. Prashant Sunagar",
+        "subtitle": "M.S. Ramaiah Institute of Technology (MSRIT)"
+      }
+    ],
+    "dossier": [
+      {
+        "id": "fullName",
+        "label": "Full Name",
+        "value": "Er. Abhishek Kumar Chaurasiya"
+      },
+      {
+        "id": "dob",
+        "label": "Date of Birth",
+        "value": "03 June 1997 (Jeetpur, Nepal)"
+      },
+      {
+        "id": "address",
+        "label": "Address",
+        "value": "Birgunj-32, Parsa & Kathmandu, Nepal"
+      },
+      {
+        "id": "primaryEmail",
+        "label": "Primary Email",
+        "value": "contact@achaurasiya.com.np",
+        "href": "mailto:contact@achaurasiya.com.np"
+      },
+      {
+        "id": "govEmail",
+        "label": "Official Email",
+        "value": "abhishek.chaurasiya@nepal.gov.np",
+        "href": "mailto:abhishek.chaurasiya@nepal.gov.np"
+      },
+      {
+        "id": "phone",
+        "label": "Phone",
+        "value": "+977-9818471605",
+        "href": "tel:+9779818471605",
+        "mono": true
+      }
+    ],
+    "primaryCtaLabel": "Download Curriculum Vitae",
+    "secondaryCtaLabel": "View Engineering Works"
+  },
+  "worksSection": {
+    "eyebrow": "Selected Works & Research",
+    "heading": "Structural Engineering & Digital Craft",
+    "description": "From non-linear seismic retrofit studies at IIT Bombay and vibration control models at MSRIT to public urban infrastructure in Nepal and independent web platforms.",
+    "waveformLabel": "Seismic Ground Motion Envelope",
+    "waveformTag": "PGA · Time-History",
+    "items": [
+      {
+        "id": "torsional-retrofit",
+        "index": "01",
+        "title": "Performance Assessment & Seismic Retrofit of Torsionally Irregular Structures",
+        "category": "Seismic Research",
+        "year": "2022",
+        "institution": "IIT Bombay — M.Tech Thesis",
+        "advisorOrRole": "Guided by Prof. Meera Raghunandan",
+        "image": "preset:case-retrofit",
+        "imageAlt": "Diagonal steel seismic bracing retrofit frame on reinforced concrete building",
+        "summary": "Postgraduate structural engineering investigation evaluating inelastic torsional amplification in plan-irregular reinforced concrete structures and benchmarking targeted steel bracing and stiffness-rebalancing retrofit interventions.",
+        "methodology": [
+          "Constructed 3D non-linear structural models for pushover and bi-directional time-history seismic analysis.",
+          "Quantified inter-story drift ratios, torsional irregularity indices, and plastic hinge progression across ground motion suites.",
+          "Evaluated targeted perimeter retrofit schemes to restore center-of-rigidity symmetry and life-safety compliance."
+        ],
+        "deliverables": "M.Tech Dissertation · Non-Linear Structural Models · Seismic Retrofit Framework"
+      },
+      {
+        "id": "particle-tmd",
+        "index": "02",
+        "title": "Analytical Modeling of Particle Tuned Mass Dampers",
+        "category": "Seismic Research",
+        "year": "2019",
+        "institution": "MSRIT Bangalore — Best Project Award",
+        "advisorOrRole": "Guided by Prof. Prashant Sunagar",
+        "image": "preset:case-dynamics",
+        "imageAlt": "Precision brass and steel tuned mass damper laboratory test model",
+        "summary": "Formulated an analytical dynamic response model for Particle Tuned Mass Dampers (PTMD) to suppress excessive lateral acceleration and structural resonance in slender multi-story frames.",
+        "methodology": [
+          "Derived coupled equations of motion incorporating granular impact damping and mass-ratio tuning.",
+          "Benchmarked peak displacement and acceleration attenuation across harmonic and seismic excitations.",
+          "Conferred Best Project Award in Civil Engineering alongside Department Gold Medal honors."
+        ],
+        "deliverables": "Analytical Dynamic Formulation · Parametric Sensitivity Study · Best Project Award"
+      },
+      {
+        "id": "moud-infrastructure",
+        "index": "03",
+        "title": "Public Urban Infrastructure & Civic Engineering Works",
+        "category": "Public Infrastructure",
+        "year": "2022 — Present",
+        "institution": "Ministry of Urban Development, Government of Nepal",
+        "advisorOrRole": "Government Structural / Civil Engineer",
+        "image": "preset:hero-bridge",
+        "imageAlt": "Modern cable-stayed bridge and highway infrastructure across misty Himalayan valley in Nepal",
+        "summary": "Engineering evaluation, structural safety compliance, and technical coordination for municipal and public-sector urban infrastructure across Nepal.",
+        "methodology": [
+          "Structural drawing review and earthquake-resistant code compliance for civic and institutional facilities.",
+          "Field coordination across regional engineering postings and multi-disciplinary infrastructure teams.",
+          "Batch-wide technical learning series supporting young public-sector engineers across Nepal."
+        ],
+        "deliverables": "Public Infrastructure Reviews · Municipal Structural Compliance · Civic Works"
+      },
+      {
+        "id": "seismic-hazard-psha",
+        "index": "04",
+        "title": "Probabilistic Seismic Hazard Assessment & Zoning",
+        "category": "Seismic Research",
+        "year": "2021",
+        "institution": "Structural & Earthquake Engineering Practice",
+        "advisorOrRole": "Seismic Hazard Researcher",
+        "image": "preset:hero-atrium",
+        "imageAlt": "Seismic braced steel and reinforced concrete structural atrium",
+        "summary": "Quantitative ground-motion exceedance modeling and regional seismic hazard mapping to establish site-specific design spectra for critical structures.",
+        "methodology": [
+          "Cataloged regional seismic source zones, fault recurrence models, and attenuation relationships.",
+          "Generated uniform hazard response spectra for 475-year and 2,475-year return periods.",
+          "Bridged geotechnical site classification with performance-based structural demand targets."
+        ],
+        "deliverables": "PSHA Hazard Curves · Site-Specific Response Spectra · Seismic Zoning Maps"
+      },
+      {
+        "id": "sharezanepal",
+        "index": "05",
+        "title": "SharezaNepal Financial & Equity Analytics Platform",
+        "category": "Digital Platforms",
+        "year": "2021 — Present",
+        "institution": "Initiated at IIT Bombay",
+        "advisorOrRole": "Co-Creator & Lead Web Architect",
+        "image": "preset:drafting-desk",
+        "imageAlt": "Technical notebooks and architectural drafting desk",
+        "summary": "Digital financial education and Nepali capital-market insights initiative built during postgraduate years at IIT Bombay to make equity literacy accessible.",
+        "methodology": [
+          "Architected the web platform, data presentation workflows, and editorial publishing structure.",
+          "Authored foundational guides on market fundamentals, sovereign economics, and personal finance.",
+          "Transitioned ongoing management to brother Rahul while serving in public engineering."
+        ],
+        "deliverables": "Web Platform Architecture · Equity Literacy Content · Financial Tooling"
+      },
+      {
+        "id": "chaurasiya-samaj-portal",
+        "index": "06",
+        "title": "Chaurasiya Samaj Nepal Digital Portal",
+        "category": "Digital Platforms",
+        "year": "2024 — Present",
+        "institution": "Community Digital Initiative",
+        "advisorOrRole": "Web Architect & Maintainer",
+        "image": "preset:hero-study",
+        "imageAlt": "Evening architectural study overlooking twilight skyline",
+        "summary": "Modern responsive publishing portal uniting community heritage, event archives, and cultural announcements across Nepal.",
+        "methodology": [
+          "Engineered deterministic React bundle delivery with custom Blogger domain integration.",
+          "Preserved SEO metadata, permalinks, and dynamic RSS/JSONP feeds with modern frontend speed.",
+          "Enabled non-technical publishing directly from the blog dashboard."
+        ],
+        "deliverables": "Custom Publishing Architecture · Responsive Web App · Domain Integration",
+        "externalUrl": "https://www.chaurasiyasamaj.org.np"
+      }
+    ]
+  },
+  "resume": {
+    "eyebrow": "Curriculum Vitae",
+    "heading": "Credentials, Skills & Service",
+    "description": "A continuous progression from scholarship undergraduate study and IIT Bombay research to public urban engineering in Nepal.",
+    "radialSkills": [
+      {
+        "id": "r1",
+        "label": "Performance-Based Design",
+        "sub": "Seismic Evaluation",
+        "level": 85
+      },
+      {
+        "id": "r2",
+        "label": "Non-Linear Modelling",
+        "sub": "Pushover & Time-History",
+        "level": 85
+      },
+      {
+        "id": "r3",
+        "label": "Seismic Retrofit Design",
+        "sub": "IIT Bombay Research",
+        "level": 80
+      }
+    ],
+    "competencyBars": [
+      {
+        "id": "s1",
+        "label": "Performance-Based Structural Design",
+        "level": 85
+      },
+      {
+        "id": "s2",
+        "label": "Non-Linear Modelling of Structures",
+        "level": 85
+      },
+      {
+        "id": "s3",
+        "label": "Earthquake-Resistant Retrofit Design",
+        "level": 80
+      },
+      {
+        "id": "s4",
+        "label": "Probabilistic Seismic Hazard Assessment",
+        "level": 75
+      },
+      {
+        "id": "s5",
+        "label": "Seismic Hazard Mapping",
+        "level": 65
+      },
+      {
+        "id": "s6",
+        "label": "Web Engineering (JavaScript · PHP · XML)",
+        "level": 60
+      }
+    ],
+    "focusAreas": [
+      {
+        "id": "f1",
+        "index": "01",
+        "title": "Performance-Based Structural Design",
+        "discipline": "Seismic Engineering",
+        "description": "Evaluating structural response beyond elastic code baselines to verify life-safety and collapse-prevention performance targets under severe ground motions."
+      },
+      {
+        "id": "f2",
+        "index": "02",
+        "title": "Non-Linear Modelling of Structures",
+        "discipline": "Computational Mechanics",
+        "description": "Constructing inelastic structural models for pushover and non-linear time-history analysis, capturing plastic hinge formation and stiffness degradation."
+      },
+      {
+        "id": "f3",
+        "index": "03",
+        "title": "Seismic Retrofit of Irregular Buildings",
+        "discipline": "IIT Bombay Research",
+        "description": "Assessing torsionally irregular structures and designing targeted retrofit interventions to rebalance stiffness, strength, and lateral drift demand."
+      },
+      {
+        "id": "f4",
+        "index": "04",
+        "title": "Probabilistic Seismic Hazard Assessment",
+        "discipline": "Hazard & Risk Mapping",
+        "description": "Quantifying regional ground-motion exceedance probabilities and developing seismic hazard maps to inform resilient civic infrastructure planning."
+      },
+      {
+        "id": "f5",
+        "index": "05",
+        "title": "Vibration Control & Damping Systems",
+        "discipline": "Structural Dynamics",
+        "description": "Analytical formulation and parametric study of Particle Tuned Mass Dampers for reducing dynamic structural response under lateral excitations."
+      },
+      {
+        "id": "f6",
+        "index": "06",
+        "title": "Web Engineering & Digital Publishing",
+        "discipline": "JavaScript · PHP · XML · React",
+        "description": "Building maintainable static-first web platforms, financial portals, and dynamic publishing architectures for personal and community initiatives."
+      }
+    ],
+    "education": [
+      {
+        "id": "iitb",
+        "roleOrDegree": "M.Tech in Structural Engineering",
+        "organization": "Indian Institute of Technology (IIT) Bombay",
+        "location": "Mumbai, India",
+        "period": "2020 — 2022",
+        "summary": "Postgraduate research focused on performance assessment and seismic retrofit of torsionally irregular structures under the guidance of Prof. Meera Raghunandan.",
+        "highlights": [
+          "Non-linear static and dynamic time-history modeling of irregular RC buildings",
+          "Evaluation of retrofit strategies to mitigate torsional amplification under seismic loading"
+        ]
+      },
+      {
+        "id": "msrit",
+        "roleOrDegree": "B.E. in Civil Engineering (Gold Medalist)",
+        "organization": "M.S. Ramaiah Institute of Technology (MSRIT)",
+        "location": "Bangalore, India",
+        "period": "2015 — 2019",
+        "summary": "Graduated Top 2% on a Government of India scholarship; developed an analytical model of Particle Tuned Mass Dampers with Prof. Prashant Sunagar.",
+        "highlights": [
+          "Gold Medalist, Best Student Award, Best Achiever Award & Best Project Award",
+          "Analytical vibration-mitigation research on Particle Tuned Mass Dampers"
+        ]
+      },
+      {
+        "id": "goldengate",
+        "roleOrDegree": "Higher Secondary Education (HSEB Science)",
+        "organization": "Goldengate International College",
+        "location": "Kathmandu, Nepal",
+        "period": "2012 — 2014",
+        "summary": "Higher secondary science concentration building the analytical foundation that earned a national scholarship nomination for undergraduate engineering.",
+        "highlights": [
+          "Merit nomination for Government of India engineering scholarship"
+        ]
+      },
+      {
+        "id": "kxps",
+        "roleOrDegree": "School Leaving Certificate (SLC)",
+        "organization": "Kathmandu Xavier’s Public School",
+        "location": "Kathmandu, Nepal",
+        "period": "2012",
+        "summary": "Completed foundational schooling in Kathmandu, Nepal.",
+        "highlights": [
+          "Early interest in architectural engineering and Fazlur Rahman Khan’s structural works"
+        ]
+      }
+    ],
+    "experience": [
+      {
+        "id": "moud",
+        "roleOrDegree": "Engineer (Civil / Structural)",
+        "organization": "Ministry of Urban Development, Government of Nepal",
+        "location": "Nepal",
+        "period": "Sep 2022 — Present",
+        "summary": "Serving in public infrastructure planning, structural evaluation, and resilient civic engineering across government urban development initiatives.",
+        "highlights": [
+          "Structural review and seismic compliance for public and municipal infrastructure",
+          "Coordination across multi-disciplinary engineering teams and regional postings",
+          "Peer knowledge-sharing and technical capacity initiatives within the engineering batch"
+        ]
+      },
+      {
+        "id": "spectrum",
+        "roleOrDegree": "Trainee Design Engineer",
+        "organization": "Spectrum Techno Consultants Pvt. Ltd.",
+        "location": "Mumbai, India",
+        "period": "Jul 2022 — Sep 2022",
+        "summary": "Applied advanced structural analysis, seismic modeling, and engineering design practices to commercial and infrastructure projects in Mumbai.",
+        "highlights": [
+          "Structural analysis and reinforcement detailing aligned with Indian seismic codes",
+          "Transitioned directly from IIT Bombay postgraduate research into structural consultancy"
+        ]
+      },
+      {
+        "id": "lnt",
+        "roleOrDegree": "Engineering Trainee",
+        "organization": "Larsen & Toubro (L&T) Constructions",
+        "location": "India",
+        "period": "Jun 2017 — Jul 2017",
+        "summary": "Field exposure to large-scale construction execution, site supervision, quality control, and structural reinforcement practices.",
+        "highlights": [
+          "On-site inspection of structural concreting, formwork systems, and reinforcement schedules",
+          "Execution workflow coordination with site planning and quality assurance engineers"
+        ]
+      }
+    ],
+    "honors": [
+      {
+        "id": "h1",
+        "title": "Department Gold Medal in Civil Engineering",
+        "institution": "M.S. Ramaiah Institute of Technology, Bangalore",
+        "year": "2019"
+      },
+      {
+        "id": "h2",
+        "title": "Government of India Academic Scholarship Nominee",
+        "institution": "Embassy of India / ICCR",
+        "year": "2015"
+      },
+      {
+        "id": "h3",
+        "title": "Best Achiever, Best Student & Best Project Awards",
+        "institution": "MSRIT Department of Civil Engineering (Top 2%)",
+        "year": "2019"
+      },
+      {
+        "id": "h4",
+        "title": "Punctuality & Academic Consistency Commendation",
+        "institution": "MSRIT Bangalore",
+        "year": "2019"
+      }
+    ]
+  },
+  "writingSection": {
+    "eyebrow": "Editorial Journal",
+    "heading": "Essays on Economics, Geopolitics & Technology",
+    "descriptionLead": "Published essays and macro-economic commentary from",
+    "domainLabel": "achaurasiya.com.np"
+  },
+  "endorsementsSection": {
+    "eyebrow": "Peer Perspective",
+    "heading": "Colleagues & Collaborators",
+    "items": [
+      {
+        "id": "akash-soni",
+        "name": "Akash Soni",
+        "role": "Research Colleague & Fellow Student",
+        "quote": "Abhishek is proactive, result-oriented, responsible, and technically sound. He commits full energy to every structural design challenge and carries an extraordinary drive to deepen his engineering knowledge.",
+        "initials": "AS",
+        "photoUrl": "https://i.imghippo.com/files/lq67C1714441526.jpg"
+      },
+      {
+        "id": "akash-das",
+        "name": "Akash Das",
+        "role": "Creative Collaborator",
+        "quote": "He believes in doing every piece of work with a high level of precision. Genuinely sincere as a team leader, he recognizes his own limits clearly and works to overcome them before anyone else notices.",
+        "initials": "AD",
+        "photoUrl": "https://i.imghippo.com/files/o7wyI1714441556.jpg"
+      },
+      {
+        "id": "sarita",
+        "name": "Sarita",
+        "role": "Angel Investor",
+        "quote": "When it comes to trust, dependability, and thoughtful execution, Abhishek is someone you can rely on without hesitation.",
+        "initials": "SR",
+        "photoUrl": "https://i.imghippo.com/files/LWT1t1714441584.jpg"
+      }
+    ]
+  },
+  "contact": {
+    "eyebrow": "Correspondence",
+    "heading": "Get in Touch",
+    "description": "Open to structural engineering research dialogue, seismic resilience consulting, public infrastructure exchange, and editorial correspondence.",
+    "primaryEmail": "contact@achaurasiya.com.np",
+    "governmentEmail": "abhishek.chaurasiya@nepal.gov.np",
+    "phone": "+977-9818471605",
+    "phoneHref": "tel:+9779818471605",
+    "address": "Birgunj-32, Parsa & Kathmandu, Nepal",
+    "socials": [
+      {
+        "id": "linkedin",
+        "label": "LinkedIn",
+        "href": "https://www.linkedin.com/in/achaurasiya"
+      },
+      {
+        "id": "facebook",
+        "label": "Facebook",
+        "href": "https://www.facebook.com/achaurasiya"
+      },
+      {
+        "id": "instagram",
+        "label": "Instagram",
+        "href": "https://www.instagram.com/achawrasiya"
+      },
+      {
+        "id": "rss",
+        "label": "Blogger RSS",
+        "href": "https://achaurasiya.com.np/feeds/posts/default"
+      }
+    ]
+  }
+}

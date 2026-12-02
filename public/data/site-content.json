@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-02T17:56:38.978Z",
+  "updatedAt": "2026-12-02T18:02:19.545Z",
   "seo": {
     "title": "Abhishek Kumar Chaurasiya — Structural Engineer",
     "description": "Abhishek Kumar Chaurasiya is an IIT Bombay alumnus who is currently working at Ministry of Infrastructure Development  in Nepal.",
@@ -119,14 +119,14 @@
     "eyebrow": "About Me",
     "heading": "Hello, I’m Abhishek.",
     "pronunciation": "[ə.bʰiː.ʂæː.k kuː.mɑː.r tʃɔː.r.siː.jɑː]",
-    "subtitle": "Structural Engineer & Government Civil Servant",
+    "subtitle": "Structural Engineer & Bureaucrat",
     "paragraphs": [
       "Born in 1997 in Jeetpur to Sunil Prasad Chaurasiya and Rita Devi Chaurasiya, I spent my formative years in Kathmandu—completing schooling at Kathmandu Xavier’s Public School and higher secondary studies at Goldengate International College while travelling extensively across India. Early inspiration from the structural philosophy of Fazlur Rahman Khan drew me toward civil and structural engineering.",
       "Following strong performance in higher secondary school, I was nominated for a prestigious Government of India scholarship to pursue Civil Engineering at M.S. Ramaiah Institute of Technology (MSRIT), Bangalore. Graduating in the top 2% of my cohort, I was conferred the Civil Engineering Gold Medal alongside the Best Achiever Award, Best Student Award, Best Project Award, and Punctuality Award. Under Prof. Prashant Sunagar, I developed an analytical model for Particle Tuned Mass Dampers.",
       "I subsequently completed my M.Tech in Structural Engineering at the Indian Institute of Technology (IIT) Bombay in 2022, conducting thesis research on the performance assessment and seismic retrofit of torsionally irregular structures under Prof. Meera Raghunandan. After working with Spectrum Techno Consultants in Mumbai, I joined the Ministry of Urban Development, Government of Nepal, where I serve as a Government Engineer.",
       "Beyond structural engineering, I maintain an enduring interest in global macroeconomics, public debt, South Asian geopolitics, and financial literacy—having founded the fintech publication StartupBuzz at MSRIT and co-built SharezaNepal during my postgraduate years at IIT Bombay."
     ],
-    "figureImage": "preset:drafting-desk",
+    "figureImage": "assets/uploads/about-figure-1796234539680.jpg",
     "figureImageAlt": "Structural engineering blueprints and brass scale ruler on drafting desk",
     "figureCaption": "Seismic research & civic structural practice",
     "figureTag": "IITB · MSRIT",
@@ -134,7 +134,7 @@
       {
         "id": "appointment",
         "eyebrow": "Current Appointment",
-        "title": "Engineer, Ministry of Urban Development",
+        "title": "Engineer, Ministry of Infrastructure Development",
         "subtitle": "Government of Nepal · Sep 2022 — Present"
       },
       {

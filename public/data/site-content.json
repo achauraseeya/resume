@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-02T18:15:47.607Z",
+  "updatedAt": "2026-12-02T18:16:28.299Z",
   "seo": {
     "title": "Abhishek Kumar Chaurasiya — Structural Engineer",
     "description": "Abhishek Kumar Chaurasiya is an IIT Bombay alumnus who is currently working at Ministry of Infrastructure Development  in Nepal.",
@@ -19,7 +19,7 @@
     "fullName": "Abhishek Kumar Chaurasiya",
     "cvButtonLabel": "Download CV",
     "cvDownloadUrl": "https://drive.google.com/file/d/15QuzNuJDc9epTWiF5LlZCRFqKKtCKRM9/view?usp=sharing",
-    "footerLocation": "Birgunj & Kathmandu, Nepal",
+    "footerLocation": "Kathmandu, Nepal",
     "copyrightName": "Abhishek Kumar Chaurasiya"
   },
   "navigation": [
@@ -573,11 +573,6 @@
         "id": "instagram",
         "label": "Instagram",
         "href": "https://www.instagram.com/achawrasiya"
-      },
-      {
-        "id": "rss",
-        "label": "Blogger RSS",
-        "href": "https://achaurasiya.com.np/feeds/posts/default"
       }
     ]
   }

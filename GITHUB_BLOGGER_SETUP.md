@@ -39,7 +39,7 @@ This repository powers **achaurasiya.com.np** using the GitHub Pages + Blogger a
 
 ## Step 3 — Publishing New Posts & Editing Site Content Live
 
-- **Blog Posts**: Continue writing and publishing posts directly inside **Blogger** as usual. New essays appear automatically on your homepage via Blogger's live JSONP feed—no rebuild required.
+- **Blog Posts**: Continue writing and publishing posts directly inside **Blogger** as usual. New articles appear automatically on your homepage via Blogger's live JSONP feed—no rebuild required.
 - **All Website Sections & SEO**: Click **Admin** in the website footer (or press `Ctrl + Shift + A`) and sign in with a Personal Access Token (PAT) that has `Contents: Read and write` permission on this repository.
   - Every section (Navigation, SEO Meta/Schema, Hero Portrait & Slides, About, Works, Resume, Colleagues, Contact, and Footer) is editable live with instant preview.
   - Clicking **Publish Live** commits your updated `public/data/site-content.json` and any uploaded images directly into `public/assets/uploads/`, triggering `.github/workflows/deploy.yml` to rebuild the static HTML & SEO metadata automatically.

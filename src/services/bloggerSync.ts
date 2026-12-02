@@ -33,10 +33,10 @@ interface BloggerFeedResponse {
 function upgradeThumbnail(url?: string): string {
   if (!url) return '';
   return url
-    .replace(/\/s72-w\d+-h\d+-c\//, '/w1200/')
-    .replace(/\/s72-c\//, '/s1200/')
-    .replace(/=s72-w\d+-h\d+-c$/, '=w1200')
-    .replace(/=s72-c$/, '=s1200');
+    .replace(/\/s72-w\d+-h\d+-c\//, '/w720/')
+    .replace(/\/s72-c\//, '/s720/')
+    .replace(/=s72-w\d+-h\d+-c$/, '=w720')
+    .replace(/=s72-c$/, '=s720');
 }
 
 function createExcerpt(html: string): string {
@@ -86,7 +86,7 @@ function normalizeFeedEntryUrl(rawUrl: string): string {
 
 function mergeBloggerEntries(entries: BloggerFeedEntry[]): BlogPost[] {
   const livePosts: BlogPost[] = entries.map((entry, idx) => {
-    const title = (entry.title?.$t || 'Untitled Essay').trim();
+    const title = (entry.title?.$t || 'Untitled Article').trim();
     const rawUrl = entry.link?.find((l) => l.rel === 'alternate')?.href || BLOGGER_FEED_ORIGIN;
     const url = normalizeFeedEntryUrl(rawUrl);
     const contentHtml = entry.content?.$t || entry.summary?.$t || '';
@@ -278,7 +278,7 @@ export function detectInitialPostFromLocation(posts: BlogPost[]): BlogPost | nul
         url: window.location.href,
         publishedAt: new Date().toISOString(),
         updatedAt: new Date().toISOString(),
-        categories: ['Essay'],
+        categories: ['Article'],
         excerpt: createExcerpt(contentHtml),
         contentHtml,
         coverImage: '',

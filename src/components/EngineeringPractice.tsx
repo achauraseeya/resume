@@ -82,7 +82,7 @@ export const EngineeringPractice: React.FC<EngineeringPracticeProps> = ({onEditS
             <h2 className="mt-3 font-serif-display text-3xl font-semibold tracking-tight text-[#F8F6F0] sm:text-5xl">
               {worksSection.heading}
             </h2>
-            <p className="mt-4 max-w-2xl text-[15.5px] leading-[1.72] text-[#CBD5E1]">
+            <p className="mt-4 max-w-2xl text-justify text-[15.5px] leading-[1.72] text-[#CBD5E1]">
               {worksSection.description}
             </p>
           </motion.div>
@@ -202,6 +202,8 @@ export const EngineeringPractice: React.FC<EngineeringPracticeProps> = ({onEditS
                         <img
                           src={coverSrc}
                           alt={work.imageAlt}
+                          width={960}
+                          height={640}
                           loading="lazy"
                           decoding="async"
                           className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.06]"
@@ -237,7 +239,7 @@ export const EngineeringPractice: React.FC<EngineeringPracticeProps> = ({onEditS
                         {work.institution} · {work.advisorOrRole}
                       </p>
 
-                      <p className="mt-3 line-clamp-2 text-sm leading-[1.68] text-[#94A3B8]">
+                      <p className="mt-3 line-clamp-2 text-justify text-sm leading-[1.68] text-[#94A3B8]">
                         {work.summary}
                       </p>
                     </div>
@@ -311,7 +313,7 @@ export const EngineeringPractice: React.FC<EngineeringPracticeProps> = ({onEditS
                   {activeWork.institution} · {activeWork.advisorOrRole}
                 </p>
 
-                <p className="mt-5 text-[15.5px] leading-[1.78] text-[#CBD5E1]">
+                <p className="mt-5 text-justify text-[15.5px] leading-[1.78] text-[#CBD5E1]">
                   {activeWork.summary}
                 </p>
 
@@ -319,7 +321,7 @@ export const EngineeringPractice: React.FC<EngineeringPracticeProps> = ({onEditS
                   <h4 className="text-xs font-semibold tracking-[0.12em] text-[#C8A25A] uppercase">
                     Methodology &amp; Engineering Scope
                   </h4>
-                  <ul className="mt-4 space-y-3 text-sm leading-[1.7] text-[#E2E8F0]">
+                  <ul className="mt-4 space-y-3 text-justify text-sm leading-[1.7] text-[#E2E8F0]">
                     {activeWork.methodology.map((step, i) => (
                       <li key={i} className="flex items-start gap-3">
                         <span className="font-mono-tabular mt-0.5 text-xs font-semibold text-[#C8A25A]">

@@ -1,10 +1,13 @@
-import React, {useEffect, useState} from 'react';
+import React, {lazy, Suspense, useEffect, useState} from 'react';
 import {AnimatePresence, motion, useMotionValue, useSpring, useTransform} from 'motion/react';
 import {ArrowDown, ArrowUpRight, Camera, PenSquare} from 'lucide-react';
 import {useSiteContent} from '../context/SiteContentContext';
 import {resolveSiteAssetUrl} from '../utils/assetResolver';
 import {AnimatedCounter} from './AnimatedCounter';
-import {HeroPortraitStudioModal} from './HeroPortraitStudioModal';
+
+const HeroPortraitStudioModal = lazy(() =>
+  import('./HeroPortraitStudioModal').then((m) => ({default: m.HeroPortraitStudioModal}))
+);
 
 interface HeroSectionProps {
   postCount: number;
@@ -77,9 +80,17 @@ export const HeroSection: React.FC<HeroSectionProps> = ({postCount, onEditSectio
       ? 'grayscale sepia-[0.22] contrast-[1.06]'
       : 'saturate-[0.94]';
 
-  const metrics = hero.metrics.map((m) =>
-    m.label === 'Long-Form Essays' ? {...m, value: String(postCount)} : m
-  );
+  const metrics = hero.metrics.map((m) => {
+    const lower = m.label.toLowerCase();
+    if (lower === 'articles' || lower === 'long-form articles' || lower === 'long-form essays') {
+      return {
+        ...m,
+        label: lower.includes('essay') ? 'Articles' : m.label,
+        value: String(postCount),
+      };
+    }
+    return m;
+  });
 
   return (
     <section
@@ -174,9 +185,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({postCount, onEditSectio
         >
           {/* Layer 1 (z-10): Transparent Portrait Cutout with Soft Lower Blend */}
           <motion.div
-            initial={{opacity: 0, y: 24, scale: 0.96}}
-            animate={{opacity: 1, y: 0, scale: 1}}
-            transition={{duration: 0.75, ease: [0.16, 1, 0.3, 1]}}
+            initial={{opacity: 1, y: 0, scale: 1}}
             style={{rotateX, rotateY}}
             className="relative z-10 flex w-full max-w-[320px] items-end justify-center sm:max-w-[390px] lg:max-w-[440px]"
           >
@@ -191,6 +200,9 @@ export const HeroSection: React.FC<HeroSectionProps> = ({postCount, onEditSectio
                 <img
                   src={activePortraitUrl}
                   alt={brand.fullName}
+                  width={800}
+                  height={800}
+                  loading="eager"
                   fetchPriority="high"
                   decoding="async"
                   className={`h-auto w-full select-none object-contain drop-shadow-[0_18px_32px_rgba(29,78,216,0.16)] ${portraitFilterClass}`}
@@ -202,32 +214,22 @@ export const HeroSection: React.FC<HeroSectionProps> = ({postCount, onEditSectio
           {/* Soft Luminous Blending Scrim Across Lower Portrait Seam */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-44 bg-gradient-to-t from-white via-white/75 to-transparent sm:h-52"
+            className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-48 bg-gradient-to-t from-white via-white/85 to-transparent sm:h-56"
           />
 
           {/* Layer 2 (z-20): Vibrant Animated Greeting & Role Slider Seamlessly Floating OVER Hero Image */}
-          <div className="relative z-20 -mt-28 flex w-full max-w-4xl flex-col items-center text-center sm:-mt-32 lg:-mt-36">
-            <motion.div
-              initial={{opacity: 0, y: 12}}
-              animate={{opacity: 1, y: 0}}
-              transition={{duration: 0.5, ease: [0.16, 1, 0.3, 1]}}
-              className="inline-flex items-center gap-3"
-            >
-              <span className="h-[2px] w-7 bg-gradient-to-r from-[#2563EB] to-[#DB2777]" />
-              <span className="text-xs font-extrabold tracking-[0.28em] uppercase bg-gradient-to-r from-[#2563EB] via-[#7C3AED] to-[#DB2777] bg-clip-text text-transparent sm:text-sm">
+          <div className="relative z-20 -mt-20 flex w-full max-w-4xl flex-col items-center text-center sm:-mt-24 lg:-mt-28">
+            <div className="inline-flex items-center gap-3 rounded-md border border-[#E4DFD4] bg-white/95 px-4 py-1.5 shadow-[0_6px_22px_rgba(15,23,42,0.12)] backdrop-blur-md">
+              <span className="h-[2px] w-6 bg-gradient-to-r from-[#2563EB] to-[#DB2777]" />
+              <span className="text-xs font-extrabold tracking-[0.28em] uppercase bg-gradient-to-r from-[#0F172A] via-[#312E81] to-[#9D174D] bg-clip-text text-transparent sm:text-sm">
                 {hero.greetingEyebrow}
               </span>
-              <span className="h-[2px] w-7 bg-gradient-to-r from-[#DB2777] to-[#F59E0B]" />
-            </motion.div>
+              <span className="h-[2px] w-6 bg-gradient-to-r from-[#DB2777] to-[#D97706]" />
+            </div>
 
-            <motion.h1
-              initial={{opacity: 0, y: 16}}
-              animate={{opacity: 1, y: 0}}
-              transition={{duration: 0.6, delay: 0.08, ease: [0.16, 1, 0.3, 1]}}
-              className="mt-2 font-serif-display text-4xl font-bold tracking-tight sm:text-6xl lg:text-[4.5rem] lg:leading-[1.02] bg-gradient-to-r from-[#0F172A] via-[#312E81] to-[#9A3412] bg-clip-text text-transparent drop-shadow-[0_2px_18px_rgba(255,255,255,0.9)]"
-            >
+            <h1 className="mt-2 font-serif-display text-4xl font-bold tracking-tight sm:text-6xl lg:text-[4.5rem] lg:leading-[1.02] bg-gradient-to-r from-[#0F172A] via-[#312E81] to-[#9A3412] bg-clip-text text-transparent drop-shadow-[0_2px_18px_rgba(255,255,255,0.9)]">
               {hero.displayName}
-            </motion.h1>
+            </h1>
 
             {/* Animated Sliding Vibrant Role Showcase */}
             {activeRole && (
@@ -291,7 +293,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({postCount, onEditSectio
           transition={{duration: 0.5, delay: 0.22, ease: [0.16, 1, 0.3, 1]}}
           className="relative z-20 mt-8 flex flex-col items-center justify-between gap-6 border-t border-[#E4DFD4] pt-7 md:flex-row"
         >
-          <p className="max-w-xl text-center text-[15px] leading-[1.72] text-[#3F3F46] md:text-left">
+          <p className="max-w-xl text-justify text-[15px] leading-[1.72] text-[#3F3F46]">
             {hero.summaryBio}
           </p>
 
@@ -370,15 +372,19 @@ export const HeroSection: React.FC<HeroSectionProps> = ({postCount, onEditSectio
       )}
 
       {/* Transparent Portrait Upload Studio Modal (Admin Mode) */}
-      <HeroPortraitStudioModal
-        open={studioOpen}
-        initialPreviewUrl={activePortraitUrl}
-        hasCustomPortrait={hero.portraitImage !== 'preset:hero-cutout'}
-        overlayLabel={hero.displayName}
-        onClose={() => setStudioOpen(false)}
-        onApply={handleApplyPortrait}
-        onReset={handleResetPortrait}
-      />
+      {isAdmin && studioOpen && (
+        <Suspense fallback={null}>
+          <HeroPortraitStudioModal
+            open={studioOpen}
+            initialPreviewUrl={activePortraitUrl}
+            hasCustomPortrait={hero.portraitImage !== 'preset:hero-cutout'}
+            overlayLabel={hero.displayName}
+            onClose={() => setStudioOpen(false)}
+            onApply={handleApplyPortrait}
+            onReset={handleResetPortrait}
+          />
+        </Suspense>
+      )}
     </section>
   );
 };

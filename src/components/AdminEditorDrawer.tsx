@@ -12,7 +12,7 @@ import {
   X,
 } from 'lucide-react';
 import {SiteContent} from '../types/siteContent';
-import {resolveSiteAssetUrl} from '../utils/assetResolver';
+import {readOptimizedUploadDataUrl, resolveSiteAssetUrl} from '../utils/assetResolver';
 import {convertPortraitToTransparent} from '../utils/portraitCutout';
 import {
   AdminRepoConfig,
@@ -84,15 +84,7 @@ const SLIDE_GRADIENTS = [
 ];
 
 function readFileAsDataUrl(file: File): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => {
-      if (typeof reader.result === 'string') resolve(reader.result);
-      else reject(new Error('Failed to read image'));
-    };
-    reader.onerror = () => reject(new Error('Failed to read image'));
-    reader.readAsDataURL(file);
-  });
+  return readOptimizedUploadDataUrl(file);
 }
 
 const inputCls =

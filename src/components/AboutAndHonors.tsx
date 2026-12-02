@@ -43,6 +43,8 @@ export const AboutAndHonors: React.FC<AboutAndHonorsProps> = ({onEditSection}) =
                     style={{y: imageParallaxY, scale: 1.1}}
                     src={figureSrc}
                     alt={about.figureImageAlt}
+                    width={1200}
+                    height={900}
                     loading="lazy"
                     decoding="async"
                     className="h-full w-full object-cover"
@@ -113,7 +115,7 @@ export const AboutAndHonors: React.FC<AboutAndHonorsProps> = ({onEditSection}) =
               <span>{about.subtitle}</span>
             </div>
 
-            <div className="mt-7 space-y-4 text-[15.5px] leading-[1.78] text-[#292524]">
+            <div className="mt-7 space-y-4 text-justify text-[15.5px] leading-[1.78] text-[#292524]">
               {about.paragraphs.map((paragraph, index) => (
                 <motion.p
                   key={index}

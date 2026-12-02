@@ -20,7 +20,7 @@ function formatEditorialDate(isoDate: string): string {
   });
 }
 
-const EssayThumbnail: React.FC<{src: string; title: string; className?: string}> = ({
+const ArticleThumbnail: React.FC<{src: string; title: string; className?: string}> = ({
   src,
   title,
   className = '',
@@ -90,7 +90,7 @@ export const WritingArchive: React.FC<WritingArchiveProps> = ({
   }, [posts, selectedCategory, searchQuery]);
 
   const isDefaultView = selectedCategory === 'All' && !searchQuery.trim();
-  const leadEssay = isDefaultView && filteredPosts.length > 0 ? filteredPosts[0] : null;
+  const leadArticle = isDefaultView && filteredPosts.length > 0 ? filteredPosts[0] : null;
   const secondaryFeatures = isDefaultView
     ? filteredPosts.slice(1, 4)
     : filteredPosts;
@@ -125,7 +125,7 @@ export const WritingArchive: React.FC<WritingArchiveProps> = ({
             <h2 className="mt-3 font-serif-display text-3xl font-semibold tracking-tight text-[#141413] sm:text-4xl">
               {writingSection.heading}
             </h2>
-            <p className="mt-3 text-[15.5px] leading-[1.7] text-[#57534E]">
+            <p className="mt-3 text-justify text-[15.5px] leading-[1.7] text-[#57534E]">
               {writingSection.descriptionLead}{' '}
               <span className="font-semibold text-[#141413]">{writingSection.domainLabel}</span>.
             </p>
@@ -140,8 +140,8 @@ export const WritingArchive: React.FC<WritingArchiveProps> = ({
               type="search"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search essays..."
-              aria-label="Search essays"
+              placeholder="Search articles..."
+              aria-label="Search articles"
               className="min-h-[42px] w-full rounded-md border border-[#D6CEBE] bg-white pr-4 pl-10 text-sm text-[#141413] placeholder-[#A8A29E] focus:border-[#0B1220] focus:outline-none focus:ring-2 focus:ring-[#0B1220]/15"
             />
           </div>
@@ -149,7 +149,7 @@ export const WritingArchive: React.FC<WritingArchiveProps> = ({
 
         <div
           role="tablist"
-          aria-label="Filter essays by topic"
+          aria-label="Filter articles by topic"
           className="mt-8 flex flex-wrap items-center gap-1.5 border-b border-[#E4DFD4] pb-4"
         >
           {categories.map((cat) => {
@@ -183,7 +183,7 @@ export const WritingArchive: React.FC<WritingArchiveProps> = ({
         {filteredPosts.length === 0 && (
           <div className="mt-10 rounded-lg border border-[#E4DFD4] bg-white px-6 py-12 text-center">
             <p className="font-serif-display text-2xl font-semibold text-[#141413]">
-              No matching essays found
+              No matching articles found
             </p>
             <p className="mt-2 text-sm text-[#57534E]">
               Try clearing your search term or switching back to all topics.
@@ -202,7 +202,7 @@ export const WritingArchive: React.FC<WritingArchiveProps> = ({
         )}
 
         {/* Tier 1: Lead Editorial Story */}
-        {leadEssay && (
+        {leadArticle && (
           <motion.article
             initial={{opacity: 0, y: 18}}
             whileInView={{opacity: 1, y: 0}}
@@ -213,36 +213,36 @@ export const WritingArchive: React.FC<WritingArchiveProps> = ({
           >
             <button
               type="button"
-              onClick={() => onSelectPost(leadEssay)}
+              onClick={() => onSelectPost(leadArticle)}
               className="grid w-full grid-cols-1 text-left lg:grid-cols-12 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B1220]"
             >
               <div className="aspect-[16/10] overflow-hidden bg-[#F3EFE6] lg:col-span-7 lg:aspect-auto lg:min-h-[360px]">
-                <EssayThumbnail src={leadEssay.coverImage} title={leadEssay.title} />
+                <ArticleThumbnail src={leadArticle.coverImage} title={leadArticle.title} />
               </div>
               <div className="flex flex-col justify-between p-7 sm:p-9 lg:col-span-5">
                 <div>
                   <div className="flex flex-wrap items-center gap-2 text-xs text-[#57534E]">
-                    <span className="font-semibold text-[#9A6B2F]">Lead Essay</span>
+                    <span className="font-semibold text-[#9A6B2F]">Lead Article</span>
                     <span aria-hidden="true">·</span>
-                    <span>{leadEssay.categories.join(' / ')}</span>
+                    <span>{leadArticle.categories.join(' / ')}</span>
                     <span aria-hidden="true">·</span>
                     <span className="font-mono-tabular">
-                      {formatEditorialDate(leadEssay.publishedAt)}
+                      {formatEditorialDate(leadArticle.publishedAt)}
                     </span>
                     <span aria-hidden="true">·</span>
-                    <span className="font-mono-tabular">{leadEssay.readingMinutes} min read</span>
+                    <span className="font-mono-tabular">{leadArticle.readingMinutes} min read</span>
                   </div>
 
                   <h3 className="mt-4 font-serif-display text-2xl font-semibold leading-[1.16] text-[#141413] transition-colors group-hover:text-[#1E3A5F] sm:text-3xl">
-                    {leadEssay.title}
+                    {leadArticle.title}
                   </h3>
-                  <p className="mt-4 text-[15px] leading-[1.72] text-[#44403C]">
-                    {leadEssay.excerpt}
+                  <p className="mt-4 text-justify text-[15px] leading-[1.72] text-[#44403C]">
+                    {leadArticle.excerpt}
                   </p>
                 </div>
 
                 <div className="mt-7 inline-flex items-center gap-2 text-sm font-semibold text-[#1E3A5F]">
-                  <span>Read Full Essay</span>
+                  <span>Read Full Article</span>
                   <ArrowRight
                     className="h-4 w-4 transition-transform duration-150 group-hover:translate-x-1"
                     aria-hidden="true"
@@ -253,7 +253,7 @@ export const WritingArchive: React.FC<WritingArchiveProps> = ({
           </motion.article>
         )}
 
-        {/* Tier 2: Secondary Feature Essays */}
+        {/* Tier 2: Secondary Feature Articles */}
         {secondaryFeatures.length > 0 && (
           <motion.div
             layout
@@ -277,7 +277,7 @@ export const WritingArchive: React.FC<WritingArchiveProps> = ({
                     className="flex h-full w-full flex-col text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B1220]"
                   >
                     <div className="aspect-[16/10] w-full overflow-hidden border-b border-[#E4DFD4] bg-[#F3EFE6]">
-                      <EssayThumbnail src={post.coverImage} title={post.title} />
+                      <ArticleThumbnail src={post.coverImage} title={post.title} />
                     </div>
 
                     <div className="flex flex-1 flex-col justify-between p-6">
@@ -296,13 +296,13 @@ export const WritingArchive: React.FC<WritingArchiveProps> = ({
                           {post.title}
                         </h3>
 
-                        <p className="mt-3 line-clamp-3 text-sm leading-[1.68] text-[#44403C]">
+                        <p className="mt-3 line-clamp-3 text-justify text-sm leading-[1.68] text-[#44403C]">
                           {post.excerpt}
                         </p>
                       </div>
 
                       <div className="mt-5 inline-flex items-center gap-1.5 pt-3 text-xs font-semibold text-[#1E3A5F]">
-                        <span>Read Essay</span>
+                        <span>Read Article</span>
                         <ArrowRight
                           className="h-3.5 w-3.5 transition-transform duration-150 group-hover:translate-x-1"
                           aria-hidden="true"
@@ -348,7 +348,7 @@ export const WritingArchive: React.FC<WritingArchiveProps> = ({
                     </div>
 
                     <span className="inline-flex shrink-0 items-center gap-1.5 text-xs font-semibold text-[#1E3A5F]">
-                      <span>Read Essay</span>
+                      <span>Read Article</span>
                       <ArrowRight
                         className="h-3.5 w-3.5 transition-transform duration-150 group-hover:translate-x-1"
                         aria-hidden="true"

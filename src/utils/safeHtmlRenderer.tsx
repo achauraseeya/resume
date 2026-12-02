@@ -29,7 +29,7 @@ export function renderSanitizedBloggerHtml(html: string): React.ReactNode[] {
 
   if (typeof window === 'undefined' || typeof DOMParser === 'undefined') {
     const plain = html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
-    return [<p key="ssr-fallback">{plain}</p>];
+    return [<p key="ssr-fallback" className="text-justify">{plain}</p>];
   }
 
   const parser = new DOMParser();
@@ -67,7 +67,7 @@ export function renderSanitizedBloggerHtml(html: string): React.ReactNode[] {
         const rawSrc = el.getAttribute('src') || '';
         if (!isSafeHref(rawSrc)) return null;
         const upgraded = upgradeBloggerImageUrl(rawSrc);
-        const alt = el.getAttribute('alt') || 'Essay illustration';
+        const alt = el.getAttribute('alt') || 'Article illustration';
         return (
           <figure key={key} className="my-7 overflow-hidden rounded-lg border border-[#E5E2DA] bg-[#F3F1EC]">
             <img
@@ -104,7 +104,7 @@ export function renderSanitizedBloggerHtml(html: string): React.ReactNode[] {
           return null;
         }
         return (
-          <p key={key} className="mb-5 text-[16px] leading-[1.78] text-[#292524]">
+          <p key={key} className="mb-5 text-justify text-[16px] leading-[1.78] text-[#292524]">
             {children}
           </p>
         );
@@ -151,13 +151,13 @@ export function renderSanitizedBloggerHtml(html: string): React.ReactNode[] {
         );
       case 'ul':
         return (
-          <ul key={key} className="mb-5 ml-5 list-disc space-y-2 text-[16px] leading-[1.75] text-[#292524]">
+          <ul key={key} className="mb-5 ml-5 list-disc space-y-2 text-justify text-[16px] leading-[1.75] text-[#292524]">
             {children}
           </ul>
         );
       case 'ol':
         return (
-          <ol key={key} className="mb-5 ml-5 list-decimal space-y-2 text-[16px] leading-[1.75] text-[#292524]">
+          <ol key={key} className="mb-5 ml-5 list-decimal space-y-2 text-justify text-[16px] leading-[1.75] text-[#292524]">
             {children}
           </ol>
         );
@@ -167,7 +167,7 @@ export function renderSanitizedBloggerHtml(html: string): React.ReactNode[] {
         return (
           <blockquote
             key={key}
-            className="my-6 rounded-lg border border-[#E5E2DA] bg-[#F3F1EC] px-6 py-4 font-serif-display text-lg italic leading-relaxed text-[#1F2937]"
+            className="my-6 rounded-lg border border-[#E5E2DA] bg-[#F3F1EC] px-6 py-4 text-justify font-serif-display text-lg italic leading-relaxed text-[#1F2937]"
           >
             {children}
           </blockquote>
@@ -179,7 +179,7 @@ export function renderSanitizedBloggerHtml(html: string): React.ReactNode[] {
           return null;
         }
         return (
-          <div key={key} className="mb-4 text-[16px] leading-[1.78] text-[#292524]">
+          <div key={key} className="mb-4 text-justify text-[16px] leading-[1.78] text-[#292524]">
             {children}
           </div>
         );

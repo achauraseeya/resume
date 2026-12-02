@@ -1,15 +1,15 @@
-import portraitCutoutImg from '../assets/images/abhishek_portrait_cutout.png';
-import draftingDeskImg from '../assets/images/engineering_seismic_study_1796141885318.jpg';
-import caseRetrofitImg from '../assets/images/case_seismic_retrofit_1796223898496.jpg';
-import caseDynamicsImg from '../assets/images/case_structural_dynamics_1796223899088.jpg';
-import heroBridgeImg from '../assets/images/hero_nepal_infrastructure_1796143144528.jpg';
-import heroAtriumImg from '../assets/images/hero_structural_architecture_1796141885272.jpg';
-import heroStudyImg from '../assets/images/hero_editorial_study_1796143145509.jpg';
+import portraitCutoutImg from '../assets/images/abhishek_portrait_cutout.webp';
+import draftingDeskImg from '../assets/images/engineering_seismic_study_1796141885318.webp';
+import caseRetrofitImg from '../assets/images/case_seismic_retrofit_1796223898496.webp';
+import caseDynamicsImg from '../assets/images/case_structural_dynamics_1796223899088.webp';
+import heroBridgeImg from '../assets/images/hero_nepal_infrastructure_1796143144528.webp';
+import heroAtriumImg from '../assets/images/hero_structural_architecture_1796141885272.webp';
+import heroStudyImg from '../assets/images/hero_editorial_study_1796143145509.webp';
 import iitbLogoImg from '../assets/logos/iitb.svg';
-import msritLogoImg from '../assets/logos/msrit.png';
+import msritLogoImg from '../assets/logos/msrit.webp';
 import goldengateLogoImg from '../assets/logos/goldengate.svg';
 import kxpsLogoImg from '../assets/logos/kxps.jpg';
-import moudLogoImg from '../assets/logos/moud.png';
+import moudLogoImg from '../assets/logos/moud.webp';
 import spectrumLogoImg from '../assets/logos/spectrum.png';
 import lntLogoImg from '../assets/logos/lnt.svg';
 
@@ -97,4 +97,59 @@ export function resolveSiteAssetUrl(value: string | undefined | null): string {
   } catch {
     return `./${normalized}`;
   }
+}
+
+export function readOptimizedUploadDataUrl(file: File, maxDimension = 1280): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const rawDataUrl = typeof reader.result === 'string' ? reader.result : '';
+      if (!rawDataUrl) {
+        reject(new Error('Failed to read image'));
+        return;
+      }
+
+      if (file.type === 'image/svg+xml' || !file.type.startsWith('image/')) {
+        resolve(rawDataUrl);
+        return;
+      }
+
+      const img = new Image();
+      img.onload = () => {
+        const w = img.naturalWidth;
+        const h = img.naturalHeight;
+        if (!w || !h || (w <= maxDimension && h <= maxDimension && file.size < 160 * 1024)) {
+          resolve(rawDataUrl);
+          return;
+        }
+
+        const scale = Math.min(1, maxDimension / Math.max(w, h));
+        const targetW = Math.max(1, Math.round(w * scale));
+        const targetH = Math.max(1, Math.round(h * scale));
+        const canvas = document.createElement('canvas');
+        canvas.width = targetW;
+        canvas.height = targetH;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) {
+          resolve(rawDataUrl);
+          return;
+        }
+        ctx.drawImage(img, 0, 0, targetW, targetH);
+
+        const webpUrl = canvas.toDataURL('image/webp', 0.84);
+        if (webpUrl.startsWith('data:image/webp') && webpUrl.length < rawDataUrl.length) {
+          resolve(webpUrl);
+          return;
+        }
+
+        const fallbackMime = file.type === 'image/png' ? 'image/png' : 'image/jpeg';
+        const fallbackUrl = canvas.toDataURL(fallbackMime, 0.84);
+        resolve(fallbackUrl.length < rawDataUrl.length ? fallbackUrl : rawDataUrl);
+      };
+      img.onerror = () => resolve(rawDataUrl);
+      img.src = rawDataUrl;
+    };
+    reader.onerror = () => reject(new Error('Failed to read image'));
+    reader.readAsDataURL(file);
+  });
 }

@@ -21,7 +21,25 @@ export const ArticleReaderModal: React.FC<ArticleReaderModalProps> = ({
   const {content} = useSiteContent();
   const [copied, setCopied] = useState(false);
   const [scrollProgress, setScrollProgress] = useState(0);
+  const [lazyBodyHtml, setLazyBodyHtml] = useState<string>('');
   const overlayRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!post) return;
+    if (post.contentHtml) {
+      setLazyBodyHtml(post.contentHtml);
+      return;
+    }
+    let active = true;
+    import('../data/postBodies').then((m) => {
+      if (active) {
+        setLazyBodyHtml(m.IMPORTED_POST_BODIES[post.id] || post.excerpt || '');
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, [post]);
 
   useEffect(() => {
     if (!post) return;
@@ -56,8 +74,8 @@ export const ArticleReaderModal: React.FC<ArticleReaderModalProps> = ({
 
   const renderedBody = useMemo(() => {
     if (!post) return null;
-    return renderSanitizedBloggerHtml(post.contentHtml);
-  }, [post]);
+    return renderSanitizedBloggerHtml(post.contentHtml || lazyBodyHtml);
+  }, [post, lazyBodyHtml]);
 
   if (!post) return null;
 
@@ -108,7 +126,7 @@ export const ArticleReaderModal: React.FC<ArticleReaderModalProps> = ({
               className="inline-flex min-h-[38px] items-center gap-2 text-xs font-semibold text-[#57534E] transition-colors hover:text-[#141413] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B1220] rounded-sm"
             >
               <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-              <span>Back to Essays</span>
+              <span>Back to Articles</span>
             </button>
 
             <div className="flex items-center gap-2">
@@ -188,9 +206,9 @@ export const ArticleReaderModal: React.FC<ArticleReaderModalProps> = ({
             <span>{content.about.subtitle}</span>
           </div>
 
-          <div className="mt-8 max-w-[68ch]">{renderedBody}</div>
+          <div className="mt-8 max-w-[68ch] text-justify">{renderedBody}</div>
 
-          {/* Previous / Next Essay Navigation */}
+          {/* Previous / Next Article Navigation */}
           <div className="mt-12 grid grid-cols-1 gap-4 border-t border-[#E4DFD4] pt-8 sm:grid-cols-2">
             {prevPost ? (
               <button
@@ -200,7 +218,7 @@ export const ArticleReaderModal: React.FC<ArticleReaderModalProps> = ({
               >
                 <span className="inline-flex items-center gap-1 text-xs font-medium text-[#57534E]">
                   <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>Newer Essay</span>
+                  <span>Newer Article</span>
                 </span>
                 <span className="mt-1.5 line-clamp-2 font-serif-display text-lg font-semibold text-[#141413]">
                   {prevPost.title}
@@ -217,7 +235,7 @@ export const ArticleReaderModal: React.FC<ArticleReaderModalProps> = ({
                 className="flex flex-col items-end rounded-lg border border-[#E4DFD4] bg-white p-4 text-right transition-colors hover:border-[#0B1220]"
               >
                 <span className="inline-flex items-center gap-1 text-xs font-medium text-[#57534E]">
-                  <span>Older Essay</span>
+                  <span>Older Article</span>
                   <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                 </span>
                 <span className="mt-1.5 line-clamp-2 font-serif-display text-lg font-semibold text-[#141413]">

@@ -41,20 +41,37 @@ export function updateDocumentSeo(
     canonical.setAttribute('href', url);
   }
 
-  // Synchronize primary Schema.org Person & WebSite graph dynamically with live content
+  // Synchronize primary Schema.org ProfilePage, Person & WebSite graph dynamically with live content
   const primaryGraphEl = document.querySelector<HTMLScriptElement>(
     'script[type="application/ld+json"]:not(#dynamic-article-jsonld)'
   );
   if (primaryGraphEl) {
     const cleanSiteUrl = seo.siteUrl.replace(/\/+$/, '');
+    const knowsAbout = siteContent.resume.focusAreas
+      .map((f) => f.title)
+      .filter(Boolean);
+
     primaryGraphEl.textContent = JSON.stringify({
       '@context': 'https://schema.org',
       '@graph': [
         {
+          '@type': 'ProfilePage',
+          '@id': `${cleanSiteUrl}/#profilepage`,
+          url: seo.siteUrl,
+          name: seo.title || brand.fullName,
+          dateModified: siteContent.updatedAt || undefined,
+          mainEntity: {
+            '@id': `${cleanSiteUrl}/#person`,
+          },
+        },
+        {
           '@type': 'Person',
           '@id': `${cleanSiteUrl}/#person`,
           name: brand.fullName,
+          alternateName: siteContent.hero.displayName || undefined,
+          description: seo.description,
           url: seo.siteUrl,
+          mainEntityOfPage: seo.siteUrl,
           image: seo.ogImage,
           jobTitle: seo.jobTitle,
           worksFor: {
@@ -65,6 +82,14 @@ export function updateDocumentSeo(
             '@type': 'CollegeOrUniversity',
             name,
           })),
+          knowsAbout: knowsAbout.length > 0 ? knowsAbout : undefined,
+          address: contact.address
+            ? {
+                '@type': 'PostalAddress',
+                addressLocality: contact.address,
+                addressCountry: 'NP',
+              }
+            : undefined,
           email: `mailto:${contact.primaryEmail}`,
           sameAs: contact.socials.map((s) => s.href),
         },
@@ -74,6 +99,7 @@ export function updateDocumentSeo(
           url: seo.siteUrl,
           name: brand.fullName,
           description: seo.description,
+          inLanguage: 'en',
           publisher: {
             '@id': `${cleanSiteUrl}/#person`,
           },

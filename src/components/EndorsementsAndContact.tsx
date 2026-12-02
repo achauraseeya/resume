@@ -18,7 +18,7 @@ import {
   submitViaBloggerContactWidget,
 } from '../services/contactBridge';
 import {EndorsementItem} from '../types/siteContent';
-import {resolveSiteAssetUrl} from '../utils/assetResolver';
+import {readOptimizedUploadDataUrl, resolveSiteAssetUrl} from '../utils/assetResolver';
 
 const ColleaguePortrait: React.FC<{
   item: EndorsementItem;
@@ -42,6 +42,10 @@ const ColleaguePortrait: React.FC<{
           <img
             src={resolvedSrc}
             alt={item.name}
+            width={44}
+            height={44}
+            loading="lazy"
+            decoding="async"
             referrerPolicy="no-referrer"
             onError={() => setImgFailed(true)}
             className="h-full w-full object-cover object-top"
@@ -62,6 +66,10 @@ const ColleaguePortrait: React.FC<{
           <img
             src={resolvedSrc}
             alt={`${item.name} — ${item.role}`}
+            width={400}
+            height={500}
+            loading="lazy"
+            decoding="async"
             referrerPolicy="no-referrer"
             onError={() => setImgFailed(true)}
             className="h-full w-full object-cover object-top"
@@ -132,11 +140,9 @@ export const EndorsementsAndContact: React.FC<EndorsementsAndContactProps> = ({
   const [copiedField, setCopiedField] = useState<string | null>(null);
   const [activeQuote, setActiveQuote] = useState(0);
 
-  const handleColleaguePhotoUpload = (colleagueId: string, file: File) => {
-    const reader = new FileReader();
-    reader.onload = () => {
-      if (typeof reader.result !== 'string') return;
-      const photoDataUrl = reader.result;
+  const handleColleaguePhotoUpload = async (colleagueId: string, file: File) => {
+    try {
+      const photoDataUrl = await readOptimizedUploadDataUrl(file, 720);
       updateContentPreview({
         ...content,
         endorsementsSection: {
@@ -146,8 +152,9 @@ export const EndorsementsAndContact: React.FC<EndorsementsAndContactProps> = ({
           ),
         },
       });
-    };
-    reader.readAsDataURL(file);
+    } catch {
+      // Ignore invalid file reads
+    }
   };
 
   const handleCopy = async (label: string, value: string) => {
@@ -290,7 +297,7 @@ export const EndorsementsAndContact: React.FC<EndorsementsAndContactProps> = ({
 
                   {/* Colleague Quote & Attribution */}
                   <blockquote className="md:col-span-8 lg:col-span-9">
-                    <p className="font-serif-display text-2xl leading-[1.45] italic text-[#141413] sm:text-3xl">
+                    <p className="text-justify font-serif-display text-2xl leading-[1.45] italic text-[#141413] sm:text-3xl">
                       “{featured.quote}”
                     </p>
                     <footer className="mt-6 border-t border-[#E4DFD4] pt-4">
@@ -366,7 +373,7 @@ export const EndorsementsAndContact: React.FC<EndorsementsAndContactProps> = ({
               <h2 className="mt-3 font-serif-display text-3xl font-semibold tracking-tight text-[#F8F6F0] sm:text-4xl">
                 {contact.heading}
               </h2>
-              <p className="mt-4 text-[15.5px] leading-[1.72] text-[#CBD5E1]">
+              <p className="mt-4 text-justify text-[15.5px] leading-[1.72] text-[#CBD5E1]">
                 {contact.description}
               </p>
 
@@ -474,7 +481,7 @@ export const EndorsementsAndContact: React.FC<EndorsementsAndContactProps> = ({
                     <h3 className="mt-2 font-serif-display text-2xl font-semibold text-[#141413]">
                       Thank you, {name}.
                     </h3>
-                    <p className="mt-3 text-sm leading-[1.7] text-[#57534E]">
+                    <p className="mt-3 text-justify text-sm leading-[1.7] text-[#57534E]">
                       {deliveryMode === 'blogger' ? (
                         <>
                           {deliveryNotice || 'Your message has been sent.'} Your note has been
@@ -568,7 +575,7 @@ export const EndorsementsAndContact: React.FC<EndorsementsAndContactProps> = ({
                         type="text"
                         value={subject}
                         onChange={(e) => setSubject(e.target.value)}
-                        placeholder="Engineering consultation, essay feedback, or collaboration"
+                          placeholder="Engineering consultation, article feedback, or collaboration"
                         className="mt-1.5 min-h-[42px] w-full rounded-md border border-[#D6CEBE] bg-[#FBF9F5] px-3.5 py-2 text-sm text-[#141413] placeholder-[#A8A29E] focus:border-[#0B1220] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0B1220]/15"
                       />
                     </div>

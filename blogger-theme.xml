@@ -18,15 +18,25 @@
   <meta expr:content='data:blog.pageTitle' property='og:title'/>
   <meta expr:content='data:blog.metaDescription' property='og:description'/>
   <meta expr:content='data:blog.canonicalUrl' property='og:url'/>
+  <b:if cond='data:blog.postImageUrl'>
+    <meta expr:content='data:blog.postImageUrl' property='og:image'/>
+    <meta expr:content='data:blog.postImageUrl' name='twitter:image'/>
+  <b:else/>
+    <meta content='https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEh-Rh1sGLcX14eVFeBueRUBaEac0iuDQbLv0pUAp5cMaDCAJV4V99mB1ITc51iIMqdPubADVmlrVtvJ4WSWADSoBPMAjELS4xjX5aPutnR6825QU-x9zjCwJ5PmeZ30ZQ/s800/29664941_1905707182836135_6914676814031836137_o.jpg' property='og:image'/>
+    <meta content='https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEh-Rh1sGLcX14eVFeBueRUBaEac0iuDQbLv0pUAp5cMaDCAJV4V99mB1ITc51iIMqdPubADVmlrVtvJ4WSWADSoBPMAjELS4xjX5aPutnR6825QU-x9zjCwJ5PmeZ30ZQ/s800/29664941_1905707182836135_6914676814031836137_o.jpg' name='twitter:image'/>
+  </b:if>
   <meta content='summary_large_image' name='twitter:card'/>
   <meta expr:content='data:blog.pageTitle' name='twitter:title'/>
   <meta expr:content='data:blog.metaDescription' name='twitter:description'/>
 
-  <!-- Performance Preconnects & Typography -->
+  <!-- Performance Preconnects & Non-Blocking Typography -->
   <link href='https://fonts.googleapis.com' rel='preconnect'/>
   <link crossorigin='anonymous' href='https://fonts.gstatic.com' rel='preconnect'/>
   <link href='https://blogger.googleusercontent.com' rel='dns-prefetch'/>
-  <link href='https://fonts.googleapis.com/css2?family=Comic+Neue:wght@700&amp;family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,400;1,600&amp;family=JetBrains+Mono:wght@400;500&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap' rel='stylesheet'/>
+  <link as='style' href='https://fonts.googleapis.com/css2?family=Comic+Neue:wght@700&amp;family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,400;1,600&amp;family=JetBrains+Mono:wght@400;500&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap' media='print' onload="this.media='all'" rel='stylesheet'/>
+  <noscript>
+    <link href='https://fonts.googleapis.com/css2?family=Comic+Neue:wght@700&amp;family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,400;1,600&amp;family=JetBrains+Mono:wght@400;500&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap' rel='stylesheet'/>
+  </noscript>
 
   <b:skin><![CDATA[
     body {
@@ -37,16 +47,73 @@
       font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
     }
   ]]></b:skin>
+
+  <!-- Early Parallel Application Asset Preload & Boot -->
+  <script>
+    /*<![CDATA[*/
+    (function() {
+      var _b = atob("aHR0cHM6Ly9hY2hhdXJhc2VleWEuZ2l0aHViLmlvL3Jlc3VtZQ==");
+      var h = document.head;
+
+      try {
+        var pc = document.createElement("link");
+        pc.rel = "preconnect";
+        pc.crossOrigin = "anonymous";
+        pc.href = new URL(_b).origin;
+        h.appendChild(pc);
+      } catch (e) {}
+
+      var css = document.createElement("link");
+      css.rel = "stylesheet";
+      css.crossOrigin = "anonymous";
+      css.href = _b + "/assets/index.css";
+      h.appendChild(css);
+
+      var chunks = ["/assets/vendor.js", "/assets/motion.js", "/assets/index.js"];
+      for (var i = 0; i < chunks.length; i++) {
+        var mp = document.createElement("link");
+        mp.rel = "modulepreload";
+        mp.crossOrigin = "anonymous";
+        mp.href = _b + chunks[i];
+        h.appendChild(mp);
+      }
+
+      var heroImg = document.createElement("link");
+      heroImg.rel = "preload";
+      heroImg.as = "image";
+      heroImg.crossOrigin = "anonymous";
+      heroImg.setAttribute("fetchpriority", "high");
+      heroImg.href = _b + "/assets/abhishek_portrait_cutout.webp";
+      h.appendChild(heroImg);
+
+      var s = document.createElement("script");
+      s.type = "module";
+      s.crossOrigin = "anonymous";
+      s.src = _b + "/assets/index.js";
+      h.appendChild(s);
+    })();
+    /*]]>*/
+  </script>
+
+  <!-- Baseline Structured Data Graph (Updated Dynamically on Hydration) -->
+  <script type='application/ld+json'>
+    {
+      "@context": "https://schema.org",
+      "@type": "WebSite",
+      "url": "https://achaurasiya.com.np/",
+      "name": "Abhishek Kumar Chaurasiya"
+    }
+  </script>
 </head>
 <body class='bg-[#090D16] text-[#111827] antialiased'>
 
-  <!-- Application Mounting Point with Initial Obsidian Loader -->
+  <!-- Application Mounting Point with Minimal Non-Blocking Loader -->
   <div id='root'>
-    <div style='position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; background: #090D16; z-index: 9999; padding: 24px;'>
+    <div style='min-height: 100vh; display: flex; align-items: center; justify-content: center; background: #090D16; padding: 24px;'>
       <div style='text-align: center; max-width: 340px; width: 100%;'>
-        <h2 style='font-family: "Cormorant Garamond", Georgia, serif; font-size: 1.75rem; font-weight: 600; color: #F8F6F0; margin: 0 0 6px 0; letter-spacing: -0.01em;'>
+        <h1 style='font-family: "Cormorant Garamond", Georgia, serif; font-size: 1.75rem; font-weight: 600; color: #F8F6F0; margin: 0 0 6px 0; letter-spacing: -0.01em;'>
           <data:blog.title/>
-        </h2>
+        </h1>
         <div style='width: 100%; height: 2px; background: rgba(255,255,255,0.12); overflow: hidden; border-radius: 999px; margin-top: 18px;'>
           <div style='width: 45%; height: 100%; background: #C8A25A; animation: loaderSlide 1.1s ease-in-out infinite;'></div>
         </div>
@@ -60,14 +127,14 @@
     </div>
   </div>
 
-  <!-- Blogger Structural Section (SEO & Single-Post DOM Bridge) -->
+  <!-- Blogger Structural Section (SEO & Single-Post / ContactForm DOM Bridge) -->
   <div style='display: none;' aria-hidden='true'>
     <b:section class='main' id='main' showaddelement='no'>
       <b:widget id='Blog1' locked='true' title='Blog Posts' type='Blog' version='2' visible='true'>
         <b:includable id='main' var='top'>
           <b:loop values='data:posts' var='post'>
             <article class='post hentry'>
-              <h1 class='post-title entry-title'><data:post.title/></h1>
+              <h2 class='post-title entry-title'><data:post.title/></h2>
               <div class='post-body entry-content'><data:post.body/></div>
             </article>
           </b:loop>
@@ -79,24 +146,5 @@
     </b:section>
   </div>
 
-  <!-- Application Asset & Module Loader -->
-  <script>
-    /*<![CDATA[*/
-    (function() {
-      var _b = atob("aHR0cHM6Ly9hY2hhdXJhc2VleWEuZ2l0aHViLmlvL3Jlc3VtZQ==");
-      var l = document.createElement("link");
-      l.rel = "stylesheet";
-      l.crossOrigin = "anonymous";
-      l.href = _b + "/assets/index.css";
-      document.head.appendChild(l);
-
-      var s = document.createElement("script");
-      s.type = "module";
-      s.crossOrigin = "anonymous";
-      s.src = _b + "/assets/index.js";
-      document.body.appendChild(s);
-    })();
-    /*]]>*/
-  </script>
 </body>
 </html>

@@ -42,7 +42,7 @@ export const PROFILE_DATA = {
     'Structural Engineer',
     'Engineer, Ministry of Urban Development',
     'IIT Bombay Alumnus',
-    'Essayist & Analyst',
+    'Writer & Analyst',
   ],
   heroHeadline:
     'Designing resilient structures and examining the economic forces that shape nations.',
@@ -82,7 +82,7 @@ export const PROFILE_DATA = {
     {value: '6', label: 'Engineering Projects'},
     {value: '4', label: 'Research & Publications'},
     {value: '6', label: 'Academic & Civic Awards'},
-    {value: '8', label: 'Long-Form Essays'},
+    {value: '8', label: 'Articles'},
   ],
   biographyParagraphs: [
     'Born in 1997 in Jeetpur to Sunil Prasad Chaurasiya and Rita Devi Chaurasiya, I spent my formative years in Kathmandu—completing schooling at Kathmandu Xavier’s Public School and higher secondary studies at Goldengate International College while travelling extensively across India. Early inspiration from the structural philosophy of Fazlur Rahman Khan drew me toward civil and structural engineering.',

@@ -92,7 +92,10 @@ const TimelineLogo: React.FC<{
         <img
           src={resolvedLogo}
           alt={`${item.organization} logo`}
+          width={56}
+          height={56}
           loading="lazy"
+          decoding="async"
           referrerPolicy="no-referrer"
           onError={() => setImgFailed(true)}
           className="h-full w-full object-contain"
@@ -136,9 +139,9 @@ const TimelineEntryList: React.FC<{items: TimelineItem[]; icon: 'education' | 'e
           <p className="mt-0.5 text-sm font-semibold text-[#1E3A5F]">
             {item.organization} · <span className="font-normal text-[#57534E]">{item.location}</span>
           </p>
-          <p className="mt-3 text-[15px] leading-[1.72] text-[#292524]">{item.summary}</p>
+          <p className="mt-3 text-justify text-[15px] leading-[1.72] text-[#292524]">{item.summary}</p>
           {item.highlights.length > 0 && (
-            <ul className="mt-3.5 space-y-1.5 text-sm text-[#4B5563]">
+            <ul className="mt-3.5 space-y-1.5 text-justify text-sm text-[#4B5563]">
               {item.highlights.map((highlight, hIdx) => (
                 <li key={`${item.id}-hl-${hIdx}`} className="flex items-start gap-2.5">
                   <span
@@ -219,7 +222,7 @@ export const CareerTimeline: React.FC<CareerTimelineProps> = ({onEditSection}) =
               <h2 className="mt-3 font-serif-display text-3xl font-semibold tracking-tight text-[#141413] sm:text-4xl">
                 {resume.heading}
               </h2>
-              <p className="mt-3 text-sm leading-[1.7] text-[#57534E]">{resume.description}</p>
+              <p className="mt-3 text-justify text-sm leading-[1.7] text-[#57534E]">{resume.description}</p>
 
               <nav aria-label="Resume sections" className="mt-8 flex flex-col gap-1.5">
                 {RESUME_CHAPTERS.map((chapter) => {
@@ -335,7 +338,7 @@ export const CareerTimeline: React.FC<CareerTimelineProps> = ({onEditSection}) =
                     <h4 className="mt-2 font-serif-display text-xl font-semibold text-[#141413]">
                       {focus.title}
                     </h4>
-                    <p className="mt-2 text-sm leading-[1.68] text-[#57534E]">
+                    <p className="mt-2 text-justify text-sm leading-[1.68] text-[#57534E]">
                       {focus.description}
                     </p>
                   </motion.div>

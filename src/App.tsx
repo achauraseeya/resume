@@ -1,6 +1,6 @@
 import {lazy, Suspense, useEffect, useState} from 'react';
 import {MotionConfig} from 'motion/react';
-import {FolderSync, LogOut, PenSquare, Save} from 'lucide-react';
+import {ArrowLeft, FolderSync, LogOut, PenSquare, Save} from 'lucide-react';
 import {BlogPost, IMPORTED_POSTS} from './data/posts';
 import {detectInitialPostFromLocation, fetchLiveBloggerPosts} from './services/bloggerSync';
 import {SiteContentProvider, useSiteContent} from './context/SiteContentContext';
@@ -13,6 +13,8 @@ import {CareerTimeline} from './components/CareerTimeline';
 import {WritingArchive} from './components/WritingArchive';
 import {EndorsementsAndContact} from './components/EndorsementsAndContact';
 import {Footer} from './components/Footer';
+import {renderSanitizedBloggerHtml} from './utils/safeHtmlRenderer';
+import {IMPORTED_POST_BODIES} from './data/postBodies';
 import type {EditorTab} from './components/AdminEditorDrawer';
 
 const ArticleReaderModal = lazy(() =>
@@ -167,24 +169,83 @@ function AppContent() {
     <div className="min-h-screen bg-[#090D16] text-[#141413]">
       <TopBar onEditNavigation={() => openEditorForTab('seo')} />
 
-      <main>
-        <HeroSection
-          postCount={posts.length}
-          onEditSection={() => openEditorForTab('hero')}
-        />
-        <AboutAndHonors onEditSection={() => openEditorForTab('about')} />
-        <EngineeringPractice onEditSection={() => openEditorForTab('works')} />
-        <CareerTimeline onEditSection={() => openEditorForTab('resume')} />
-        <WritingArchive
-          posts={posts}
-          onSelectPost={handleSelectPost}
-          onEditSection={() => openEditorForTab('colleagues')}
-        />
-        <EndorsementsAndContact
-          onEditColleagues={() => openEditorForTab('colleagues')}
-          onEditContact={() => openEditorForTab('contact')}
-        />
-      </main>
+      {activePost ? (
+        <main className="min-h-[85vh] bg-[#FBF9F5] py-12 px-4 sm:px-8 lg:px-12 text-[#141413]">
+          <div className="mx-auto max-w-3xl rounded-xl border border-[#E4DFD4] bg-white p-6 sm:p-12 shadow-sm">
+            <div className="mb-8 flex items-center justify-between border-b border-[#E4DFD4] pb-6">
+              <button
+                type="button"
+                onClick={handleCloseReader}
+                className="inline-flex items-center gap-2 text-xs font-semibold text-[#57534E] hover:text-[#141413]"
+              >
+                <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+                <span>Back to Portfolio</span>
+              </button>
+              <div className="flex items-center gap-2">
+                <span className="rounded-full bg-[#C8A25A]/10 px-3 py-1 text-xs font-medium text-[#8C6D28]">
+                  {activePost.categories[0] || 'Article'}
+                </span>
+              </div>
+            </div>
+
+            <h1 className="text-3xl sm:text-4xl font-serif font-bold tracking-tight text-[#141413] mb-4">
+              {activePost.title}
+            </h1>
+
+            <div className="flex flex-wrap items-center gap-4 text-xs text-[#78716C] mb-8 pb-6 border-b border-[#E4DFD4]">
+              <span>{new Date(activePost.publishedAt).toLocaleDateString('en-US', {year: 'numeric', month: 'long', day: 'numeric'})}</span>
+              <span>•</span>
+              <span>{activePost.readingMinutes} min read</span>
+              <span>•</span>
+              <span>By Er. Abhishek Kumar Chaurasiya</span>
+            </div>
+
+            {activePost.coverImage && (
+              <div className="mb-8 overflow-hidden rounded-lg bg-[#F5F2EA] border border-[#E4DFD4]">
+                <img
+                  src={activePost.coverImage}
+                  alt={activePost.title}
+                  className="w-full h-auto max-h-[420px] object-cover"
+                />
+              </div>
+            )}
+
+            <div className="prose prose-stone max-w-none text-justify text-[#292524] leading-relaxed">
+              {renderSanitizedBloggerHtml(activePost.contentHtml || IMPORTED_POST_BODIES[activePost.id] || activePost.excerpt || '')}
+            </div>
+
+            <div className="mt-12 pt-8 border-t border-[#E4DFD4] flex items-center justify-between">
+              <button
+                type="button"
+                onClick={handleCloseReader}
+                className="inline-flex items-center gap-2 rounded-lg bg-[#0B1220] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#1E3A5F]"
+              >
+                <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+                <span>Return to Homepage</span>
+              </button>
+            </div>
+          </div>
+        </main>
+      ) : (
+        <main>
+          <HeroSection
+            postCount={posts.length}
+            onEditSection={() => openEditorForTab('hero')}
+          />
+          <AboutAndHonors onEditSection={() => openEditorForTab('about')} />
+          <EngineeringPractice onEditSection={() => openEditorForTab('works')} />
+          <CareerTimeline onEditSection={() => openEditorForTab('resume')} />
+          <WritingArchive
+            posts={posts}
+            onSelectPost={handleSelectPost}
+            onEditSection={() => openEditorForTab('colleagues')}
+          />
+          <EndorsementsAndContact
+            onEditColleagues={() => openEditorForTab('colleagues')}
+            onEditContact={() => openEditorForTab('contact')}
+          />
+        </main>
+      )}
 
       <Footer onOpenAdmin={() => openEditorForTab('seo')} />
 

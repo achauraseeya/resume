@@ -1,8 +1,14 @@
-import {lazy, Suspense, useEffect, useState} from 'react';
+import {lazy, Suspense, useCallback, useEffect, useState} from 'react';
 import {MotionConfig} from 'motion/react';
-import {ArrowLeft, FolderSync, LogOut, PenSquare, Save} from 'lucide-react';
+import {FolderSync, LogOut, PenSquare, Save} from 'lucide-react';
 import {BlogPost, IMPORTED_POSTS} from './data/posts';
-import {detectInitialPostFromLocation, fetchLiveBloggerPosts} from './services/bloggerSync';
+import {IMPORTED_PAGES} from './data/pages';
+import {
+  detectInitialPostFromLocation,
+  fetchLiveBloggerPages,
+  fetchLiveBloggerPosts,
+  findItemByUrlOrSlug,
+} from './services/bloggerSync';
 import {SiteContentProvider, useSiteContent} from './context/SiteContentContext';
 import {updateDocumentSeo} from './utils/seoManager';
 import {TopBar} from './components/TopBar';
@@ -13,19 +19,48 @@ import {CareerTimeline} from './components/CareerTimeline';
 import {WritingArchive} from './components/WritingArchive';
 import {EndorsementsAndContact} from './components/EndorsementsAndContact';
 import {Footer} from './components/Footer';
-import {renderSanitizedBloggerHtml} from './utils/safeHtmlRenderer';
-import {IMPORTED_POST_BODIES} from './data/postBodies';
+import {StandaloneArticlePage} from './components/StandaloneArticlePage';
 import type {EditorTab} from './components/AdminEditorDrawer';
 
-const ArticleReaderModal = lazy(() =>
-  import('./components/ArticleReaderModal').then((m) => ({default: m.ArticleReaderModal}))
-);
 const AdminAuthModal = lazy(() =>
   import('./components/AdminAuthModal').then((m) => ({default: m.AdminAuthModal}))
 );
 const AdminEditorDrawer = lazy(() =>
   import('./components/AdminEditorDrawer').then((m) => ({default: m.AdminEditorDrawer}))
 );
+
+function isSubpathHosted(): boolean {
+  if (typeof window === 'undefined') return false;
+  return (
+    window.location.hostname.toLowerCase().endsWith('github.io') ||
+    window.location.pathname.startsWith('/resume')
+  );
+}
+
+function getHomePath(): string {
+  if (typeof window === 'undefined') return '/';
+  return isSubpathHosted() ? '/resume/' : '/';
+}
+
+function getSameOriginPostHref(post: BlogPost): string {
+  const cleanSlug = post.slug.startsWith('/') ? post.slug : `/${post.slug}`;
+  if (isSubpathHosted()) {
+    return `/resume/?post=${encodeURIComponent(cleanSlug)}`;
+  }
+  return cleanSlug;
+}
+
+function safePushHistory(state: Record<string, unknown>, url: string): void {
+  if (typeof window === 'undefined') return;
+  try {
+    const current = window.location.pathname + window.location.search + window.location.hash;
+    if (current !== url) {
+      window.history.pushState(state, '', url);
+    }
+  } catch {
+    // Ignore history errors in restricted sandbox frames
+  }
+}
 
 function AppContent() {
   const {
@@ -46,36 +81,11 @@ function AppContent() {
   } = useSiteContent();
 
   const [posts, setPosts] = useState<BlogPost[]>(IMPORTED_POSTS);
-  const [activePost, setActivePost] = useState<BlogPost | null>(() => {
-    const initial = detectInitialPostFromLocation(IMPORTED_POSTS);
-    if (initial) return initial;
-    if (typeof window !== 'undefined') {
-      const pathname = window.location.pathname.toLowerCase();
-      if (pathname.includes('/p/about') || pathname.includes('about-abhishek-chaurasiya')) {
-        return {
-          id: 'about-abhishek-chaurasiya',
-          title: 'About Abhishek Chaurasiya',
-          slug: '/p/about-abhishek-chaurasiya.html',
-          url: window.location.href,
-          publishedAt: new Date().toISOString(),
-          updatedAt: new Date().toISOString(),
-          categories: ['Biography'],
-          excerpt: 'Structural Engineer & Bureaucrat at Ministry of Urban Development, Government of Nepal. Graduate of IIT Bombay and MSRIT Gold Medalist.',
-          contentHtml: `
-            <h2>Hello, I’m Abhishek.</h2>
-            <p><strong>Structural Engineer & Bureaucrat</strong></p>
-            <p>Born in 1997 in Jeetpur to Sunil Prasad Chaurasiya and Rita Devi Chaurasiya, I spent my formative years in Kathmandu—completing schooling at Kathmandu Xavier’s Public School and higher secondary studies at Goldengate International College while travelling extensively across India. Early inspiration from the structural philosophy of Fazlur Rahman Khan drew me toward civil and structural engineering.</p>
-            <p>Following strong performance in higher secondary school, I was nominated for a prestigious Government of India scholarship to pursue Civil Engineering at M.S. Ramaiah Institute of Technology (MSRIT), Bangalore. Graduating in the top 2% of my cohort, I was conferred the Civil Engineering Gold Medal alongside the Best Achiever Award, Best Student Award, Best Project Award, and Punctuality Award. Under Prof. Prashant Sunagar, I developed an analytical model for Particle Tuned Mass Dampers.</p>
-            <p>I subsequently completed my M.Tech in Structural Engineering at the Indian Institute of Technology (IIT) Bombay in 2022, conducting thesis research on the performance assessment and seismic retrofit of torsionally irregular structures under Prof. Meera Raghunandan. After working with Spectrum Techno Consultants in Mumbai, I joined the Ministry of Urban Development, Government of Nepal, where I serve as a Government Engineer.</p>
-            <p>Beyond structural engineering, I maintain an enduring interest in global macroeconomics, public debt, South Asian geopolitics, and financial literacy—having founded the fintech publication StartupBuzz at MSRIT and co-built SharezaNepal during my postgraduate years at IIT Bombay.</p>
-          `,
-          coverImage: 'https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEh-Rh1sGLcX14eVFeBueRUBaEac0iuDQbLv0pUAp5cMaDCAJV4V99mB1ITc51iIMqdPubADVmlrVtvJ4WSWADSoBPMAjELS4xjX5aPutnR6825QU-x9zjCwJ5PmeZ30ZQ/s800/29664941_1905707182836135_6914676814031836137_o.jpg',
-          readingMinutes: 4,
-        };
-      }
-    }
-    return null;
-  });
+  const [pages, setPages] = useState<BlogPost[]>(IMPORTED_PAGES);
+  const [activePost, setActivePost] = useState<BlogPost | null>(() =>
+    detectInitialPostFromLocation(IMPORTED_POSTS, IMPORTED_PAGES)
+  );
+  const [pendingScrollHash, setPendingScrollHash] = useState<string | null>(null);
   const [authModalOpen, setAuthModalOpen] = useState(false);
   const [editorOpen, setEditorOpen] = useState(false);
   const [editorTab, setEditorTab] = useState<EditorTab>('seo');
@@ -85,39 +95,36 @@ function AppContent() {
   }, [activePost, content]);
 
   useEffect(() => {
+    if (!activePost && pendingScrollHash) {
+      const targetId = pendingScrollHash.replace(/^#/, '');
+      setPendingScrollHash(null);
+      window.requestAnimationFrame(() => {
+        if (!targetId || targetId === 'top') {
+          window.scrollTo({top: 0, behavior: 'smooth'});
+        } else {
+          const el = document.getElementById(targetId);
+          el?.scrollIntoView({behavior: 'smooth'});
+        }
+      });
+    }
+  }, [activePost, pendingScrollHash]);
+
+  useEffect(() => {
     const handlePopState = () => {
-      const currentPost = detectInitialPostFromLocation(posts);
-      if (!currentPost && typeof window !== 'undefined') {
-        const pathname = window.location.pathname.toLowerCase();
-        if (pathname.includes('/p/about') || pathname.includes('about-abhishek-chaurasiya')) {
-          setActivePost({
-            id: 'about-abhishek-chaurasiya',
-            title: 'About Abhishek Chaurasiya',
-            slug: '/p/about-abhishek-chaurasiya.html',
-            url: window.location.href,
-            publishedAt: new Date().toISOString(),
-            updatedAt: new Date().toISOString(),
-            categories: ['Biography'],
-            excerpt: 'Structural Engineer & Bureaucrat at Ministry of Urban Development, Government of Nepal. Graduate of IIT Bombay and MSRIT Gold Medalist.',
-            contentHtml: `
-              <h2>Hello, I’m Abhishek.</h2>
-              <p><strong>Structural Engineer & Bureaucrat</strong></p>
-              <p>Born in 1997 in Jeetpur to Sunil Prasad Chaurasiya and Rita Devi Chaurasiya, I spent my formative years in Kathmandu—completing schooling at Kathmandu Xavier’s Public School and higher secondary studies at Goldengate International College while travelling extensively across India. Early inspiration from the structural philosophy of Fazlur Rahman Khan drew me toward civil and structural engineering.</p>
-              <p>Following strong performance in higher secondary school, I was nominated for a prestigious Government of India scholarship to pursue Civil Engineering at M.S. Ramaiah Institute of Technology (MSRIT), Bangalore. Graduating in the top 2% of my cohort, I was conferred the Civil Engineering Gold Medal alongside the Best Achiever Award, Best Student Award, Best Project Award, and Punctuality Award. Under Prof. Prashant Sunagar, I developed an analytical model for Particle Tuned Mass Dampers.</p>
-              <p>I subsequently completed my M.Tech in Structural Engineering at the Indian Institute of Technology (IIT) Bombay in 2022, conducting thesis research on the performance assessment and seismic retrofit of torsionally irregular structures under Prof. Meera Raghunandan. After working with Spectrum Techno Consultants in Mumbai, I joined the Ministry of Urban Development, Government of Nepal, where I serve as a Government Engineer.</p>
-              <p>Beyond structural engineering, I maintain an enduring interest in global macroeconomics, public debt, South Asian geopolitics, and financial literacy—having founded the fintech publication StartupBuzz at MSRIT and co-built SharezaNepal during my postgraduate years at IIT Bombay.</p>
-            `,
-            coverImage: 'https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEh-Rh1sGLcX14eVFeBueRUBaEac0iuDQbLv0pUAp5cMaDCAJV4V99mB1ITc51iIMqdPubADVmlrVtvJ4WSWADSoBPMAjELS4xjX5aPutnR6825QU-x9zjCwJ5PmeZ30ZQ/s800/29664941_1905707182836135_6914676814031836137_o.jpg',
-            readingMinutes: 4,
-          });
-          return;
+      const matched = detectInitialPostFromLocation(posts, pages);
+      setActivePost(matched);
+      if (!matched && typeof window !== 'undefined') {
+        const hash = window.location.hash;
+        if (hash) {
+          setPendingScrollHash(hash);
+        } else {
+          window.scrollTo({top: 0, behavior: 'auto'});
         }
       }
-      setActivePost(currentPost);
     };
     window.addEventListener('popstate', handlePopState);
     return () => window.removeEventListener('popstate', handlePopState);
-  }, [posts]);
+  }, [posts, pages]);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -138,14 +145,20 @@ function AppContent() {
     let active = true;
 
     const runSync = () => {
-      fetchLiveBloggerPosts().then((syncedPosts) => {
-        if (!active) return;
-        setPosts(syncedPosts);
-        setActivePost((current) => {
-          if (current) return current;
-          return detectInitialPostFromLocation(syncedPosts);
-        });
-      });
+      Promise.all([fetchLiveBloggerPosts(), fetchLiveBloggerPages()]).then(
+        ([syncedPosts, syncedPages]) => {
+          if (!active) return;
+          setPosts(syncedPosts);
+          setPages(syncedPages);
+          setActivePost((current) => {
+            if (current) {
+              const refreshed = findItemByUrlOrSlug(current.slug, syncedPosts, syncedPages);
+              return refreshed || current;
+            }
+            return detectInitialPostFromLocation(syncedPosts, syncedPages);
+          });
+        }
+      );
     };
 
     const win = window as Window & {
@@ -161,26 +174,61 @@ function AppContent() {
       };
     }
 
-    const timer = globalThis.setTimeout(runSync, 250);
+    const timer = globalThis.setTimeout(runSync, 150);
     return () => {
       active = false;
       globalThis.clearTimeout(timer);
     };
   }, []);
 
-  const handleSelectPost = (post: BlogPost) => {
+  const handleSelectPost = useCallback((post: BlogPost) => {
     setActivePost(post);
-    if (typeof window !== 'undefined' && post.url) {
-      window.history.pushState({}, '', post.url);
-    }
-  };
+    const targetHref = getSameOriginPostHref(post);
+    safePushHistory({view: 'post', slug: post.slug}, targetHref);
+  }, []);
 
-  const handleCloseReader = () => {
+  const handleCloseReader = useCallback(() => {
     setActivePost(null);
+    safePushHistory({view: 'home'}, getHomePath());
     if (typeof window !== 'undefined') {
-      window.history.pushState({}, '', '/');
+      window.scrollTo({top: 0, behavior: 'auto'});
     }
-  };
+  }, []);
+
+  const handleNavigateUrl = useCallback(
+    (href: string): boolean => {
+      const matched = findItemByUrlOrSlug(href, posts, pages);
+      if (matched) {
+        handleSelectPost(matched);
+        return true;
+      }
+      return false;
+    },
+    [posts, pages, handleSelectPost]
+  );
+
+  const handleNavigateSection = useCallback(
+    (hash: string) => {
+      const normalizedHash = hash.startsWith('#') ? hash : `#${hash}`;
+      const homeUrl = `${getHomePath()}${normalizedHash === '#top' ? '' : normalizedHash}`;
+
+      if (activePost) {
+        setActivePost(null);
+        setPendingScrollHash(normalizedHash);
+        safePushHistory({view: 'home', hash: normalizedHash}, homeUrl);
+        return;
+      }
+
+      safePushHistory({view: 'home', hash: normalizedHash}, homeUrl);
+      const targetId = normalizedHash.replace(/^#/, '');
+      if (!targetId || targetId === 'top') {
+        window.scrollTo({top: 0, behavior: 'smooth'});
+      } else {
+        document.getElementById(targetId)?.scrollIntoView({behavior: 'smooth'});
+      }
+    },
+    [activePost]
+  );
 
   const openEditorForTab = (tab: EditorTab) => {
     clearPublishStatus();
@@ -204,76 +252,34 @@ function AppContent() {
 
   return (
     <div className="min-h-screen bg-[#090D16] text-[#141413]">
-      <TopBar onEditNavigation={() => openEditorForTab('seo')} />
+      <TopBar
+        onEditNavigation={() => openEditorForTab('seo')}
+        onNavigateUrl={handleNavigateUrl}
+        onNavigateSection={handleNavigateSection}
+      />
 
       {activePost ? (
-        <main className="min-h-[85vh] bg-[#FBF9F5] py-12 px-4 sm:px-8 lg:px-12 text-[#141413]">
-          <div className="mx-auto max-w-3xl rounded-xl border border-[#E4DFD4] bg-white p-6 sm:p-12 shadow-sm">
-            <div className="mb-8 flex items-center justify-between border-b border-[#E4DFD4] pb-6">
-              <button
-                type="button"
-                onClick={handleCloseReader}
-                className="inline-flex items-center gap-2 text-xs font-semibold text-[#57534E] hover:text-[#141413]"
-              >
-                <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-                <span>Back to Portfolio</span>
-              </button>
-              <div className="flex items-center gap-2">
-                <span className="rounded-full bg-[#C8A25A]/10 px-3 py-1 text-xs font-medium text-[#8C6D28]">
-                  {activePost.categories[0] || 'Article'}
-                </span>
-              </div>
-            </div>
-
-            <h1 className="text-3xl sm:text-4xl font-serif font-bold tracking-tight text-[#141413] mb-4">
-              {activePost.title}
-            </h1>
-
-            <div className="flex flex-wrap items-center gap-4 text-xs text-[#78716C] mb-8 pb-6 border-b border-[#E4DFD4]">
-              <span>{new Date(activePost.publishedAt).toLocaleDateString('en-US', {year: 'numeric', month: 'long', day: 'numeric'})}</span>
-              <span>•</span>
-              <span>{activePost.readingMinutes} min read</span>
-              <span>•</span>
-              <span>By Er. Abhishek Kumar Chaurasiya</span>
-            </div>
-
-            {activePost.coverImage && (
-              <div className="mb-8 overflow-hidden rounded-lg bg-[#F5F2EA] border border-[#E4DFD4]">
-                <img
-                  src={activePost.coverImage}
-                  alt={activePost.title}
-                  className="w-full h-auto max-h-[420px] object-cover"
-                />
-              </div>
-            )}
-
-            <div className="prose prose-stone max-w-none text-justify text-[#292524] leading-relaxed">
-              {renderSanitizedBloggerHtml(activePost.contentHtml || IMPORTED_POST_BODIES[activePost.id] || activePost.excerpt || '')}
-            </div>
-
-            <div className="mt-12 pt-8 border-t border-[#E4DFD4] flex items-center justify-between">
-              <button
-                type="button"
-                onClick={handleCloseReader}
-                className="inline-flex items-center gap-2 rounded-lg bg-[#0B1220] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#1E3A5F]"
-              >
-                <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-                <span>Return to Homepage</span>
-              </button>
-            </div>
-          </div>
-        </main>
+        <StandaloneArticlePage
+          post={activePost}
+          posts={posts}
+          getPostHref={getSameOriginPostHref}
+          onClose={handleCloseReader}
+          onSelectPost={handleSelectPost}
+          onNavigateInternal={handleNavigateUrl}
+        />
       ) : (
         <main>
           <HeroSection
             postCount={posts.length}
             onEditSection={() => openEditorForTab('hero')}
+            onNavigateUrl={handleNavigateUrl}
           />
           <AboutAndHonors onEditSection={() => openEditorForTab('about')} />
           <EngineeringPractice onEditSection={() => openEditorForTab('works')} />
           <CareerTimeline onEditSection={() => openEditorForTab('resume')} />
           <WritingArchive
             posts={posts}
+            getPostHref={getSameOriginPostHref}
             onSelectPost={handleSelectPost}
             onEditSection={() => openEditorForTab('colleagues')}
           />
@@ -326,17 +332,6 @@ function AppContent() {
             <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
           </button>
         </div>
-      )}
-
-      {activePost && (
-        <Suspense fallback={null}>
-          <ArticleReaderModal
-            post={activePost}
-            posts={posts}
-            onClose={handleCloseReader}
-            onSelectPost={handleSelectPost}
-          />
-        </Suspense>
       )}
 
       {authModalOpen && (

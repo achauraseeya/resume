@@ -275,7 +275,27 @@ async function startServer(): Promise<void> {
   app.get('/api/blogger-posts', async (_req: Request, res: Response) => {
     try {
       const feedRes = await fetch(
-        'https://achaurasiya.com.np/feeds/posts/default?alt=json&max-results=50',
+        'https://www.achaurasiya.com.np/feeds/posts/default?alt=json&max-results=50',
+        {
+          cache: 'no-store',
+          signal: AbortSignal.timeout(8000),
+        }
+      );
+      if (!feedRes.ok) {
+        res.status(502).json({ok: false, feed: {entry: []}});
+        return;
+      }
+      const data = await feedRes.json();
+      res.json(data);
+    } catch {
+      res.status(502).json({ok: false, feed: {entry: []}});
+    }
+  });
+
+  app.get('/api/blogger-pages', async (_req: Request, res: Response) => {
+    try {
+      const feedRes = await fetch(
+        'https://www.achaurasiya.com.np/feeds/pages/default?alt=json&max-results=50',
         {
           cache: 'no-store',
           signal: AbortSignal.timeout(8000),

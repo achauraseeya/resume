@@ -1,6 +1,7 @@
 import {BlogPost, IMPORTED_POSTS} from '../data/posts';
+import {IMPORTED_PAGES} from '../data/pages';
 
-const BLOGGER_FEED_ORIGIN = 'https://achaurasiya.com.np';
+const BLOGGER_FEED_ORIGIN = 'https://www.achaurasiya.com.np';
 
 interface BloggerFeedLink {
   rel?: string;
@@ -32,11 +33,29 @@ interface BloggerFeedResponse {
 
 function upgradeThumbnail(url?: string): string {
   if (!url) return '';
-  return url
+  const normalized = url.startsWith('//') ? `https:${url}` : url;
+  return normalized
     .replace(/\/s72-w\d+-h\d+-c\//, '/w720/')
     .replace(/\/s72-c\//, '/s720/')
     .replace(/=s72-w\d+-h\d+-c$/, '=w720')
     .replace(/=s72-c$/, '=s720');
+}
+
+function extractFirstImageFromHtml(html: string): string {
+  const match = html.match(/<img[^>]+src=["']([^"']+)["']/i);
+  if (!match?.[1]) return '';
+  return match[1].startsWith('//') ? `https:${match[1]}` : match[1];
+}
+
+function titleFromSlug(slug: string, fallback = 'Untitled Page'): string {
+  const base = slug
+    .replace(/^\/p\//i, '')
+    .replace(/^\/\d{4}\/\d{2}\//, '')
+    .replace(/\.html$/i, '')
+    .replace(/[-_]+/g, ' ')
+    .trim();
+  if (!base) return fallback;
+  return base.replace(/\b\w/g, (ch) => ch.toUpperCase());
 }
 
 function createExcerpt(html: string): string {
@@ -74,8 +93,8 @@ function extractSlug(url: string, title: string): string {
 function normalizeFeedEntryUrl(rawUrl: string): string {
   try {
     const parsed = new URL(rawUrl);
-    if (parsed.hostname === 'www.achaurasiya.com.np') {
-      parsed.hostname = 'achaurasiya.com.np';
+    if (parsed.hostname === 'achaurasiya.com.np') {
+      parsed.hostname = 'www.achaurasiya.com.np';
       return parsed.toString();
     }
     return rawUrl;
@@ -84,39 +103,104 @@ function normalizeFeedEntryUrl(rawUrl: string): string {
   }
 }
 
-function mergeBloggerEntries(entries: BloggerFeedEntry[]): BlogPost[] {
-  const livePosts: BlogPost[] = entries.map((entry, idx) => {
-    const title = (entry.title?.$t || 'Untitled Article').trim();
+export function isSameSiteBloggerUrl(href: string): boolean {
+  if (!href) return false;
+  const trimmed = href.trim();
+  if (trimmed.startsWith('/')) {
+    return trimmed.endsWith('.html') || trimmed.startsWith('/p/');
+  }
+  try {
+    const parsed = new URL(trimmed);
+    const host = parsed.hostname.toLowerCase();
+    const isBlogDomain = host === 'achaurasiya.com.np' || host === 'www.achaurasiya.com.np';
+    if (!isBlogDomain) return false;
+    // Only treat root or post/page HTML routes as same-tab internal routes (exclude /feeds/ etc.)
+    return (
+      parsed.pathname === '/' ||
+      parsed.pathname.endsWith('.html') ||
+      parsed.pathname.startsWith('/p/')
+    );
+  } catch {
+    return false;
+  }
+}
+
+export function extractNormalizedPathname(hrefOrPath: string): string {
+  try {
+    if (hrefOrPath.startsWith('/')) {
+      return hrefOrPath.split('?')[0].split('#')[0];
+    }
+    const parsed = new URL(hrefOrPath);
+    return parsed.pathname;
+  } catch {
+    return hrefOrPath;
+  }
+}
+
+export function findItemByUrlOrSlug(
+  hrefOrSlug: string,
+  posts: BlogPost[],
+  pages: BlogPost[] = IMPORTED_PAGES
+): BlogPost | null {
+  const targetPath = extractNormalizedPathname(hrefOrSlug).toLowerCase();
+  if (!targetPath || targetPath === '/') return null;
+
+  const all = [...posts, ...pages];
+  return (
+    all.find((item) => {
+      const itemSlug = item.slug.toLowerCase();
+      return (
+        itemSlug === targetPath ||
+        targetPath.endsWith(itemSlug) ||
+        itemSlug.endsWith(targetPath)
+      );
+    }) || null
+  );
+}
+
+function mergeBloggerEntries(
+  entries: BloggerFeedEntry[],
+  fallbackList: BlogPost[],
+  isPage = false
+): BlogPost[] {
+  const liveItems: BlogPost[] = entries.map((entry, idx) => {
     const rawUrl = entry.link?.find((l) => l.rel === 'alternate')?.href || BLOGGER_FEED_ORIGIN;
     const url = normalizeFeedEntryUrl(rawUrl);
+    const slug = extractSlug(url, entry.title?.$t || `item-${idx}`);
+    const rawTitle = (entry.title?.$t || '').trim();
+    const title = rawTitle || titleFromSlug(slug, isPage ? 'Page' : 'Untitled Article');
     const contentHtml = entry.content?.$t || entry.summary?.$t || '';
     const categories =
       entry.category && entry.category.length > 0
         ? entry.category.map((c) => c.term || '').filter(Boolean)
+        : isPage
+        ? [slug.includes('about') ? 'Biography' : 'Page']
         : ['Commentary'];
 
+    const coverImage =
+      upgradeThumbnail(entry.media$thumbnail?.url) || extractFirstImageFromHtml(contentHtml);
+
     return {
-      id: entry.id?.$t || `live-${idx}`,
+      id: entry.id?.$t || `live-${isPage ? 'page-' : ''}${idx}`,
       title,
-      slug: extractSlug(url, title),
+      slug,
       url,
       publishedAt: entry.published?.$t || new Date().toISOString(),
       updatedAt: entry.updated?.$t || new Date().toISOString(),
       categories,
       excerpt: createExcerpt(contentHtml),
       contentHtml,
-      coverImage: upgradeThumbnail(entry.media$thumbnail?.url),
+      coverImage,
       readingMinutes: estimateReadingMinutes(contentHtml),
       location: entry.georss$featurename?.$t || undefined,
     };
   });
 
-  // Merge live posts with pre-imported posts by URL/slug so nothing is lost
   const mergedMap = new Map<string, BlogPost>();
-  for (const p of livePosts) {
+  for (const p of liveItems) {
     mergedMap.set(p.slug, p);
   }
-  for (const p of IMPORTED_POSTS) {
+  for (const p of fallbackList) {
     if (!mergedMap.has(p.slug)) {
       mergedMap.set(p.slug, p);
     }
@@ -127,20 +211,23 @@ function mergeBloggerEntries(entries: BloggerFeedEntry[]): BlogPost[] {
   );
 }
 
-function fetchViaJsonp(timeoutMs = 8000): Promise<BlogPost[]> {
+function fetchFeedViaJsonp(
+  feedType: 'posts' | 'pages',
+  fallbackList: BlogPost[],
+  timeoutMs = 8000
+): Promise<BlogPost[]> {
   return new Promise((resolve) => {
     if (typeof window === 'undefined' || typeof document === 'undefined') {
-      resolve(IMPORTED_POSTS);
+      resolve(fallbackList);
       return;
     }
 
-    const callbackName = `__bloggerFeedCb_${Date.now()}_${Math.floor(Math.random() * 10000)}`;
+    const callbackName = `__bloggerFeedCb_${feedType}_${Date.now()}_${Math.floor(Math.random() * 10000)}`;
     const script = document.createElement('script');
     const winRecord = window as unknown as Record<string, unknown>;
     let settled = false;
 
     const cleanup = () => {
-      // Keep callback as a safe no-op for 60s so late-arriving cross-origin scripts never throw ReferenceError ("Script error.")
       winRecord[callbackName] = () => undefined;
       window.setTimeout(() => {
         try {
@@ -159,7 +246,7 @@ function fetchViaJsonp(timeoutMs = 8000): Promise<BlogPost[]> {
       if (settled) return;
       settled = true;
       cleanup();
-      resolve(IMPORTED_POSTS);
+      resolve(fallbackList);
     }, timeoutMs);
 
     winRecord[callbackName] = (payload: BloggerFeedResponse) => {
@@ -171,106 +258,124 @@ function fetchViaJsonp(timeoutMs = 8000): Promise<BlogPost[]> {
       try {
         const entries = payload?.feed?.entry;
         if (!Array.isArray(entries) || entries.length === 0) {
-          resolve(IMPORTED_POSTS);
+          resolve(fallbackList);
           return;
         }
-        resolve(mergeBloggerEntries(entries));
+        resolve(mergeBloggerEntries(entries, fallbackList, feedType === 'pages'));
       } catch {
-        resolve(IMPORTED_POSTS);
+        resolve(fallbackList);
       }
     };
 
-    script.src = `${BLOGGER_FEED_ORIGIN}/feeds/posts/default?alt=json-in-script&max-results=50&callback=${callbackName}`;
+    script.src = `${BLOGGER_FEED_ORIGIN}/feeds/${feedType}/default?alt=json-in-script&max-results=50&callback=${callbackName}`;
     script.async = true;
     script.onerror = () => {
       if (settled) return;
       settled = true;
       window.clearTimeout(timer);
       cleanup();
-      resolve(IMPORTED_POSTS);
+      resolve(fallbackList);
     };
 
     document.body.appendChild(script);
   });
 }
 
-export async function fetchLiveBloggerPosts(timeoutMs = 8000): Promise<BlogPost[]> {
+async function fetchBloggerFeed(
+  feedType: 'posts' | 'pages',
+  fallbackList: BlogPost[],
+  timeoutMs = 8000
+): Promise<BlogPost[]> {
   if (typeof window === 'undefined') {
-    return IMPORTED_POSTS;
+    return fallbackList;
   }
 
   const host = window.location.hostname.toLowerCase();
 
-  // Same-origin Fetch when hosted directly on achaurasiya.com.np
+  // Same-origin Fetch when hosted directly on achaurasiya.com.np or www.achaurasiya.com.np
   if (host === 'achaurasiya.com.np' || host.endsWith('.achaurasiya.com.np')) {
     try {
-      const res = await fetch('/feeds/posts/default?alt=json&max-results=50', {
+      const res = await fetch(`/feeds/${feedType}/default?alt=json&max-results=50`, {
         cache: 'no-store',
       });
       if (res.ok) {
         const data = (await res.json()) as BloggerFeedResponse;
         const entries = data?.feed?.entry;
         if (Array.isArray(entries) && entries.length > 0) {
-          return mergeBloggerEntries(entries);
+          return mergeBloggerEntries(entries, fallbackList, feedType === 'pages');
         }
       }
     } catch {
-      return IMPORTED_POSTS;
+      return fallbackList;
     }
-    return IMPORTED_POSTS;
+    return fallbackList;
   }
 
-  // Express backend proxy when running in local workspace dev server
+  // Express backend proxy when running in local workspace / preview server
   if (host === 'localhost' || host === '127.0.0.1' || host.endsWith('.run.app')) {
     try {
-      const res = await fetch('/api/blogger-posts', {cache: 'no-store'});
+      const res = await fetch(`/api/blogger-${feedType}`, {cache: 'no-store'});
       if (res.ok) {
         const data = (await res.json()) as BloggerFeedResponse;
         const entries = data?.feed?.entry;
         if (Array.isArray(entries) && entries.length > 0) {
-          return mergeBloggerEntries(entries);
+          return mergeBloggerEntries(entries, fallbackList, feedType === 'pages');
         }
       }
       if (res.status !== 404) {
-        return IMPORTED_POSTS;
+        return fallbackList;
       }
     } catch {
-      return IMPORTED_POSTS;
+      return fallbackList;
     }
   }
 
-  return fetchViaJsonp(timeoutMs);
+  return fetchFeedViaJsonp(feedType, fallbackList, timeoutMs);
 }
 
-export function detectInitialPostFromLocation(posts: BlogPost[]): BlogPost | null {
+export async function fetchLiveBloggerPosts(timeoutMs = 8000): Promise<BlogPost[]> {
+  return fetchBloggerFeed('posts', IMPORTED_POSTS, timeoutMs);
+}
+
+export async function fetchLiveBloggerPages(timeoutMs = 8000): Promise<BlogPost[]> {
+  return fetchBloggerFeed('pages', IMPORTED_PAGES, timeoutMs);
+}
+
+export function detectInitialPostFromLocation(
+  posts: BlogPost[],
+  pages: BlogPost[] = IMPORTED_PAGES
+): BlogPost | null {
   if (typeof window === 'undefined') return null;
 
+  const allItems = [...posts, ...pages];
   const pathname = window.location.pathname;
   const searchParams = new URLSearchParams(window.location.search);
   const queryPost = searchParams.get('post');
 
   if (queryPost) {
-    const matchByQuery = posts.find(
+    const matchByQuery = allItems.find(
       (p) => p.slug === queryPost || p.slug.endsWith(queryPost) || p.id === queryPost
     );
     if (matchByQuery) return matchByQuery;
   }
 
   if (pathname && pathname !== '/' && pathname.endsWith('.html')) {
-    const matchByPath = posts.find(
+    const matchByPath = allItems.find(
       (p) => p.slug === pathname || pathname.endsWith(p.slug)
     );
     if (matchByPath) return matchByPath;
   }
 
-  // Fallback for Blogger hidden #Blog1 DOM when rendered on a newly published single-post route
+  // Fallback for Blogger hidden #Blog1 DOM when rendered on a newly published single-post or static page route
   const hiddenBlog = document.getElementById('Blog1');
-  if (hiddenBlog && pathname.endsWith('.html') && !pathname.startsWith('/p/')) {
+  if (hiddenBlog && pathname.endsWith('.html')) {
     const titleEl = hiddenBlog.querySelector('.post-title, .entry-title');
     const bodyEl = hiddenBlog.querySelector('.post-body, .entry-content');
     if (titleEl && bodyEl) {
-      const title = titleEl.textContent?.trim() || 'Article';
       const contentHtml = bodyEl.innerHTML;
+      const rawTitle = titleEl.textContent?.trim() || '';
+      const isPageRoute = pathname.startsWith('/p/');
+      const title = rawTitle || titleFromSlug(pathname, isPageRoute ? 'Page' : 'Article');
       return {
         id: `dom-${pathname}`,
         title,
@@ -278,10 +383,10 @@ export function detectInitialPostFromLocation(posts: BlogPost[]): BlogPost | nul
         url: window.location.href,
         publishedAt: new Date().toISOString(),
         updatedAt: new Date().toISOString(),
-        categories: ['Article'],
+        categories: [isPageRoute ? 'Page' : 'Article'],
         excerpt: createExcerpt(contentHtml),
         contentHtml,
-        coverImage: '',
+        coverImage: extractFirstImageFromHtml(contentHtml),
         readingMinutes: estimateReadingMinutes(contentHtml),
       };
     }

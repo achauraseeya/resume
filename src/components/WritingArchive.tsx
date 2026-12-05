@@ -6,6 +6,7 @@ import {useSiteContent} from '../context/SiteContentContext';
 
 interface WritingArchiveProps {
   posts: BlogPost[];
+  getPostHref?: (post: BlogPost) => string;
   onSelectPost: (post: BlogPost) => void;
   onEditSection?: () => void;
 }
@@ -55,9 +56,16 @@ const ArticleThumbnail: React.FC<{src: string; title: string; className?: string
 
 export const WritingArchive: React.FC<WritingArchiveProps> = ({
   posts,
+  getPostHref,
   onSelectPost,
   onEditSection,
 }) => {
+  const handleArticleClick = (e: React.MouseEvent<HTMLAnchorElement>, post: BlogPost) => {
+    if (e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
+      e.preventDefault();
+      onSelectPost(post);
+    }
+  };
   const {content, isAdmin} = useSiteContent();
   const {writingSection} = content;
 
@@ -211,9 +219,9 @@ export const WritingArchive: React.FC<WritingArchiveProps> = ({
             whileHover={{y: -3}}
             className="group mt-10 overflow-hidden rounded-lg border border-[#E4DFD4] bg-white transition-colors duration-150 hover:border-[#C8A25A] shadow-xs"
           >
-            <button
-              type="button"
-              onClick={() => onSelectPost(leadArticle)}
+            <a
+              href={getPostHref ? getPostHref(leadArticle) : leadArticle.url}
+              onClick={(e) => handleArticleClick(e, leadArticle)}
               className="grid w-full grid-cols-1 text-left lg:grid-cols-12 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B1220]"
             >
               <div className="aspect-[16/10] overflow-hidden bg-[#F3EFE6] lg:col-span-7 lg:aspect-auto lg:min-h-[360px]">
@@ -249,7 +257,7 @@ export const WritingArchive: React.FC<WritingArchiveProps> = ({
                   />
                 </div>
               </div>
-            </button>
+            </a>
           </motion.article>
         )}
 
@@ -271,9 +279,9 @@ export const WritingArchive: React.FC<WritingArchiveProps> = ({
                   whileHover={{y: -4}}
                   className="group flex flex-col overflow-hidden rounded-lg border border-[#E4DFD4] bg-white transition-colors duration-150 hover:border-[#C8A25A] shadow-xs"
                 >
-                  <button
-                    type="button"
-                    onClick={() => onSelectPost(post)}
+                  <a
+                    href={getPostHref ? getPostHref(post) : post.url}
+                    onClick={(e) => handleArticleClick(e, post)}
                     className="flex h-full w-full flex-col text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B1220]"
                   >
                     <div className="aspect-[16/10] w-full overflow-hidden border-b border-[#E4DFD4] bg-[#F3EFE6]">
@@ -309,7 +317,7 @@ export const WritingArchive: React.FC<WritingArchiveProps> = ({
                         />
                       </div>
                     </div>
-                  </button>
+                  </a>
                 </motion.article>
               ))}
             </AnimatePresence>
@@ -325,9 +333,9 @@ export const WritingArchive: React.FC<WritingArchiveProps> = ({
             <div className="mt-4 divide-y divide-[#E4DFD4] rounded-lg border border-[#E4DFD4] bg-white">
               {archiveRows.map((post) => (
                 <article key={post.id} className="group">
-                  <button
-                    type="button"
-                    onClick={() => onSelectPost(post)}
+                  <a
+                    href={getPostHref ? getPostHref(post) : post.url}
+                    onClick={(e) => handleArticleClick(e, post)}
                     className="flex w-full flex-col justify-between gap-4 px-6 py-5 text-left transition-colors hover:bg-[#FBF9F5] sm:flex-row sm:items-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B1220]"
                   >
                     <div className="max-w-2xl">
@@ -354,7 +362,7 @@ export const WritingArchive: React.FC<WritingArchiveProps> = ({
                         aria-hidden="true"
                       />
                     </span>
-                  </button>
+                  </a>
                 </article>
               ))}
             </div>

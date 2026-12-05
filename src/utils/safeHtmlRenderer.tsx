@@ -1,8 +1,13 @@
 import React from 'react';
+import {isSameSiteBloggerUrl} from '../services/bloggerSync';
 
-function upgradeBloggerImageUrl(src: string): string {
+function normalizeMediaUrl(src: string): string {
   if (!src) return '';
-  return src;
+  const trimmed = src.trim();
+  if (trimmed.startsWith('//')) {
+    return `https:${trimmed}`;
+  }
+  return trimmed;
 }
 
 function isSafeHref(href: string | null): boolean {
@@ -17,7 +22,31 @@ function isSafeHref(href: string | null): boolean {
   );
 }
 
-export function renderSanitizedBloggerHtml(html: string): React.ReactNode[] {
+function isTrustedEmbedIframe(src: string | null): boolean {
+  if (!src) return false;
+  try {
+    const parsed = new URL(normalizeMediaUrl(src));
+    return (
+      parsed.hostname === 'docs.google.com' ||
+      parsed.hostname === 'form.jotform.com' ||
+      parsed.hostname.endsWith('.jotform.com')
+    );
+  } catch {
+    return false;
+  }
+}
+
+function isImageOnlyAnchor(el: HTMLElement): boolean {
+  const hasImg = Boolean(el.querySelector('img'));
+  if (!hasImg) return false;
+  const text = (el.textContent || '').replace(/\u00a0/g, '').trim();
+  return text.length === 0;
+}
+
+export function renderSanitizedBloggerHtml(
+  html: string,
+  onNavigateInternal?: (href: string) => boolean
+): React.ReactNode[] {
   if (!html) return [];
 
   if (typeof window === 'undefined' || typeof DOMParser === 'undefined') {
@@ -42,7 +71,23 @@ export function renderSanitizedBloggerHtml(html: string): React.ReactNode[] {
     const el = node as HTMLElement;
     const tag = el.tagName.toLowerCase();
 
-    if (['script', 'style', 'iframe', 'object', 'embed', 'form'].includes(tag)) {
+    if (tag === 'iframe') {
+      const src = el.getAttribute('src');
+      if (!isTrustedEmbedIframe(src)) return null;
+      const key = `node-${keyCounter++}`;
+      return (
+        <div key={key} className="my-6 overflow-hidden rounded-lg border border-[#E5E2DA] bg-white">
+          <iframe
+            src={normalizeMediaUrl(src!)}
+            title={el.getAttribute('title') || 'Embedded Form'}
+            className="min-h-[540px] w-full border-0"
+            loading="lazy"
+          />
+        </div>
+      );
+    }
+
+    if (['script', 'style', 'object', 'embed', 'form'].includes(tag)) {
       return null;
     }
 
@@ -57,42 +102,82 @@ export function renderSanitizedBloggerHtml(html: string): React.ReactNode[] {
       case 'hr':
         return <hr key={key} className="my-8 border-[#E5E2DA]" />;
       case 'img': {
-        const rawSrc = el.getAttribute('src') || '';
+        const rawSrc =
+          el.getAttribute('src') ||
+          el.getAttribute('data-src') ||
+          el.getAttribute('data-lazy-src') ||
+          '';
         if (!isSafeHref(rawSrc)) return null;
-        const upgraded = upgradeBloggerImageUrl(rawSrc);
+        const normalizedSrc = normalizeMediaUrl(rawSrc);
         const alt = el.getAttribute('alt') || 'Article illustration';
         return (
-          <figure key={key} className="my-7 overflow-hidden rounded-lg border border-[#E5E2DA] bg-[#F3F1EC]">
+          <figure
+            key={key}
+            className="my-7 overflow-hidden rounded-lg border border-[#E5E2DA] bg-[#F8F7F4] p-2"
+          >
             <img
-              src={upgraded}
+              src={normalizedSrc}
               alt={alt}
               referrerPolicy="no-referrer"
-              loading="lazy"
-              className="mx-auto max-h-[460px] w-full object-contain bg-[#F8F7F4]"
+              loading="eager"
+              decoding="async"
+              className="mx-auto block h-auto max-h-[520px] w-auto max-w-full rounded object-contain"
             />
           </figure>
         );
       }
       case 'a': {
         const href = el.getAttribute('href');
-        if (!isSafeHref(href)) {
+        // Unwrap image-only lightbox anchors so block <figure> never nests inside an inline <a>
+        if (isImageOnlyAnchor(el)) {
           return <React.Fragment key={key}>{children}</React.Fragment>;
+        }
+        if (!isSafeHref(href) || (href && href.includes('blogger.com/blog/'))) {
+          return <React.Fragment key={key}>{children}</React.Fragment>;
+        }
+        const sameSite = isSameSiteBloggerUrl(href!);
+        if (sameSite && onNavigateInternal) {
+          return (
+            <a
+              key={key}
+              href={href!}
+              onClick={(e) => {
+                if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
+                  if (onNavigateInternal(href!)) {
+                    e.preventDefault();
+                  }
+                }
+              }}
+              className="font-medium text-[#1E3A5F] underline decoration-[#1E3A5F]/40 underline-offset-4 transition-colors hover:text-[#111827] hover:decoration-[#111827]"
+            >
+              {children}
+            </a>
+          );
         }
         return (
           <a
             key={key}
             href={href!}
-            target="_blank"
-            rel="noopener noreferrer"
+            {...(sameSite ? {} : {target: '_blank', rel: 'noopener noreferrer'})}
             className="font-medium text-[#1E3A5F] underline decoration-[#1E3A5F]/40 underline-offset-4 transition-colors hover:text-[#111827] hover:decoration-[#111827]"
           >
             {children}
           </a>
         );
       }
+      case 'td': {
+        if (el.classList.contains('tr-caption')) {
+          return (
+            <figcaption key={key} className="mt-1 mb-5 text-center text-xs italic text-[#57534E]">
+              {children}
+            </figcaption>
+          );
+        }
+        return <React.Fragment key={key}>{children}</React.Fragment>;
+      }
       case 'p': {
         const textOnly = el.textContent?.replace(/\u00a0/g, '').trim() ?? '';
-        const hasMedia = Boolean(el.querySelector('img'));
+        const hasMedia = Boolean(el.querySelector('img, iframe'));
         if (!textOnly && !hasMedia) {
           return null;
         }
@@ -144,13 +229,19 @@ export function renderSanitizedBloggerHtml(html: string): React.ReactNode[] {
         );
       case 'ul':
         return (
-          <ul key={key} className="mb-5 ml-5 list-disc space-y-2 text-justify text-[16px] leading-[1.75] text-[#292524]">
+          <ul
+            key={key}
+            className="mb-5 ml-5 list-disc space-y-2 text-justify text-[16px] leading-[1.75] text-[#292524]"
+          >
             {children}
           </ul>
         );
       case 'ol':
         return (
-          <ol key={key} className="mb-5 ml-5 list-decimal space-y-2 text-justify text-[16px] leading-[1.75] text-[#292524]">
+          <ol
+            key={key}
+            className="mb-5 ml-5 list-decimal space-y-2 text-justify text-[16px] leading-[1.75] text-[#292524]"
+          >
             {children}
           </ol>
         );
@@ -167,7 +258,7 @@ export function renderSanitizedBloggerHtml(html: string): React.ReactNode[] {
         );
       case 'div': {
         const textOnly = el.textContent?.replace(/\u00a0/g, '').trim() ?? '';
-        const hasMedia = Boolean(el.querySelector('img, p, h1, h2, h3, ul, ol'));
+        const hasMedia = Boolean(el.querySelector('img, iframe, p, h1, h2, h3, ul, ol'));
         if (!textOnly && !hasMedia) {
           return null;
         }

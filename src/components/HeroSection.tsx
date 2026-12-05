@@ -3,6 +3,7 @@ import {AnimatePresence, motion, useMotionValue, useSpring, useTransform} from '
 import {ArrowDown, ArrowUpRight, Camera, PenSquare} from 'lucide-react';
 import {useSiteContent} from '../context/SiteContentContext';
 import {resolveSiteAssetUrl} from '../utils/assetResolver';
+import {isSameSiteBloggerUrl} from '../services/bloggerSync';
 import {AnimatedCounter} from './AnimatedCounter';
 
 const HeroPortraitStudioModal = lazy(() =>
@@ -12,9 +13,14 @@ const HeroPortraitStudioModal = lazy(() =>
 interface HeroSectionProps {
   postCount: number;
   onEditSection?: () => void;
+  onNavigateUrl?: (href: string) => boolean;
 }
 
-export const HeroSection: React.FC<HeroSectionProps> = ({postCount, onEditSection}) => {
+export const HeroSection: React.FC<HeroSectionProps> = ({
+  postCount,
+  onEditSection,
+  onNavigateUrl,
+}) => {
   const {content, isAdmin, updateContentPreview} = useSiteContent();
   const [studioOpen, setStudioOpen] = useState(false);
   const [activeRoleIdx, setActiveRoleIdx] = useState(0);
@@ -319,17 +325,34 @@ export const HeroSection: React.FC<HeroSectionProps> = ({postCount, onEditSectio
               </a>
             )}
 
-            {aboutMeUrl && (
-              <a
-                href={aboutMeUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex min-h-[44px] items-center gap-2 rounded-md border border-[#D6CEBE] bg-white px-5 py-2.5 text-xs font-semibold tracking-wide text-[#090D16] whitespace-nowrap shadow-xs transition-colors duration-150 hover:border-[#090D16] hover:bg-[#FBF9F5] active:scale-[0.97]"
-              >
-                <span>{aboutMeLabel}</span>
-                <ArrowUpRight className="h-3.5 w-3.5 text-[#9A6B2F]" aria-hidden="true" />
-              </a>
-            )}
+            {aboutMeUrl && (() => {
+              const isSameSite = isSameSiteBloggerUrl(aboutMeUrl);
+              return (
+                <a
+                  href={aboutMeUrl}
+                  {...(isSameSite ? {} : {target: '_blank', rel: 'noopener noreferrer'})}
+                  onClick={(e) => {
+                    if (
+                      isSameSite &&
+                      onNavigateUrl &&
+                      e.button === 0 &&
+                      !e.metaKey &&
+                      !e.ctrlKey &&
+                      !e.shiftKey &&
+                      !e.altKey
+                    ) {
+                      if (onNavigateUrl(aboutMeUrl)) {
+                        e.preventDefault();
+                      }
+                    }
+                  }}
+                  className="inline-flex min-h-[44px] items-center gap-2 rounded-md border border-[#D6CEBE] bg-white px-5 py-2.5 text-xs font-semibold tracking-wide text-[#090D16] whitespace-nowrap shadow-xs transition-colors duration-150 hover:border-[#090D16] hover:bg-[#FBF9F5] active:scale-[0.97]"
+                >
+                  <span>{aboutMeLabel}</span>
+                  <ArrowUpRight className="h-3.5 w-3.5 text-[#9A6B2F]" aria-hidden="true" />
+                </a>
+              );
+            })()}
           </div>
         </motion.div>
 

@@ -2,13 +2,6 @@ import React from 'react';
 
 function upgradeBloggerImageUrl(src: string): string {
   if (!src) return '';
-  if (src.includes('blogger.googleusercontent.com') || src.includes('bp.blogspot.com')) {
-    return src
-      .replace(/\/s\d+(-c)?\//, '/w1200/')
-      .replace(/\/w\d+-h\d+(-c)?\//, '/w1200/')
-      .replace(/=s\d+(-c)?$/, '=w1200')
-      .replace(/=w\d+-h\d+(-c)?$/, '=w1200');
-  }
   return src;
 }
 

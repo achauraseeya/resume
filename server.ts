@@ -312,6 +312,100 @@ async function startServer(): Promise<void> {
     }
   });
 
+  app.post('/api/blogger-contact', async (req: Request, res: Response) => {
+    const body = (req.body || {}) as {
+      name?: string;
+      email?: string;
+      message?: string;
+    };
+    const name = String(body.name || '').trim();
+    const email = String(body.email || '').trim();
+    const message = String(body.message || '').trim();
+
+    if (!name || !email || !message) {
+      res.status(400).json({
+        ok: false,
+        message: 'Name, email, and message are required.',
+      });
+      return;
+    }
+
+    try {
+      const pageRes = await fetch('https://www.achaurasiya.com.np/', {
+        cache: 'no-store',
+        signal: AbortSignal.timeout(8000),
+      });
+      if (!pageRes.ok) {
+        res.status(502).json({ok: false, message: 'Could not reach Blogger contact form.'});
+        return;
+      }
+
+      const html = await pageRes.text();
+      const tokenMatch = html.match(/['"]contactFormToken['"]\s*:\s*['"]([^'"]+)['"]/);
+      const blogIdMatch = html.match(/['"]blogId['"]\s*:\s*['"](\d+)['"]/);
+      const submitUrlMatch = html.match(/['"]submitUrl['"]\s*:\s*['"]([^'"]+)['"]/);
+
+      const token = tokenMatch?.[1];
+      const blogId = blogIdMatch?.[1];
+      const submitUrl = submitUrlMatch?.[1] || 'https://www.blogger.com/contact-form';
+
+      if (!token || !blogId) {
+        res.status(502).json({
+          ok: false,
+          message: 'Blogger ContactForm token is unavailable.',
+        });
+        return;
+      }
+
+      const formPayload = new URLSearchParams({
+        name,
+        email,
+        message,
+        blogID: blogId,
+        token,
+      });
+
+      const postRes = await fetch(submitUrl, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8',
+          Origin: 'https://www.achaurasiya.com.np',
+          Referer: 'https://www.achaurasiya.com.np/',
+        },
+        body: formPayload.toString(),
+        signal: AbortSignal.timeout(8000),
+      });
+
+      const rawText = await postRes.text();
+      const cleanedJson = rawText.replace(/^\)\]\}'\s*\n?/, '').trim();
+      const parsed = JSON.parse(cleanedJson) as {
+        details?: {emailSentStatus?: string | boolean};
+      };
+      const sent =
+        parsed?.details?.emailSentStatus === true ||
+        parsed?.details?.emailSentStatus === 'true';
+
+      if (!sent) {
+        res.status(502).json({
+          ok: false,
+          message: 'Message could not be sent via Blogger. Please try again later.',
+        });
+        return;
+      }
+
+      res.json({
+        ok: true,
+        mode: 'blogger',
+        message: 'Your message has been sent.',
+      });
+    } catch {
+      res.status(502).json({
+        ok: false,
+        message: 'Unable to connect to Blogger contact service right now.',
+      });
+    }
+  });
+
   app.get('/blogger-theme.xml', (_req: Request, res: Response) => {
     const xmlPath = path.resolve(WORKSPACE_ROOT, 'blogger-theme.xml');
     if (!fs.existsSync(xmlPath)) {

@@ -195,7 +195,7 @@ export const EndorsementsAndContact: React.FC<EndorsementsAndContactProps> = ({
         return;
       }
 
-      setDeliveryMode('blogger');
+      setDeliveryMode(res.mode);
       setDeliveryNotice(res.message);
       setSubmitted(true);
       return;

@@ -150,7 +150,24 @@
       </b:widget>
     </b:section>
     <b:section class='contact-bridge' id='contact-bridge' showaddelement='no'>
-      <b:widget id='ContactForm1' locked='true' title='Contact Form' type='ContactForm' version='1' visible='true'/>
+      <b:widget id='ContactForm1' locked='true' title='Contact Form' type='ContactForm' version='2' visible='true'>
+        <b:includable id='main'>
+          <div class='contact-form-widget'>
+            <div class='form'>
+              <form name='contact-form'>
+                <input class='contact-form-name' expr:id='data:widget.instanceId + &quot;_contact-form-name&quot;' name='name' size='30' type='text' value=''/>
+                <input class='contact-form-email' expr:id='data:widget.instanceId + &quot;_contact-form-email&quot;' name='email' size='30' type='text' value=''/>
+                <textarea class='contact-form-email-message' cols='25' expr:id='data:widget.instanceId + &quot;_contact-form-email-message&quot;' name='email-message' rows='5'/>
+                <input class='contact-form-button contact-form-button-submit' expr:id='data:widget.instanceId + &quot;_contact-form-submit&quot;' expr:value='data:contactFormSendMsg' type='button'/>
+                <div>
+                  <p class='contact-form-error-message' expr:id='data:widget.instanceId + &quot;_contact-form-error-message&quot;'/>
+                  <p class='contact-form-success-message' expr:id='data:widget.instanceId + &quot;_contact-form-success-message&quot;'/>
+                </div>
+              </form>
+            </div>
+          </div>
+        </b:includable>
+      </b:widget>
     </b:section>
   </div>
 

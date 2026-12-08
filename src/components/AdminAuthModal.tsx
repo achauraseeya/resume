@@ -1,6 +1,6 @@
 import React, {useEffect, useState} from 'react';
 import {AnimatePresence, motion} from 'motion/react';
-import {Eye, EyeOff, KeyRound, Lock, X} from 'lucide-react';
+import {Eye, EyeOff, KeyRound, Lock, X} from './Icons';
 
 interface AdminAuthModalProps {
   open: boolean;

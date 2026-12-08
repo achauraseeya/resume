@@ -1,6 +1,6 @@
 import React, {useEffect, useState} from 'react';
 import {motion} from 'motion/react';
-import {Award, BookOpen, Briefcase, Compass, PenSquare} from 'lucide-react';
+import {Award, BookOpen, Briefcase, Compass, PenSquare} from './Icons';
 import {useSiteContent} from '../context/SiteContentContext';
 import {TimelineItem} from '../types/siteContent';
 import {resolveSiteAssetUrl} from '../utils/assetResolver';
@@ -33,10 +33,10 @@ const RadialSkillRing: React.FC<{
       whileInView={{opacity: 1, y: 0}}
       viewport={{once: true, amount: 'some'}}
       transition={{duration: 0.45, delay, ease: [0.16, 1, 0.3, 1]}}
-      className="flex flex-col items-center rounded-lg border border-[#E4DFD4] bg-[#FBF9F5] p-6 text-center"
+      className="skill-ring-card"
     >
-      <div className="relative h-28 w-28">
-        <svg className="h-full w-full -rotate-90" viewBox="0 0 110 110" aria-hidden="true">
+      <div className="skill-ring-gauge">
+        <svg className="skill-ring-svg" viewBox="0 0 110 110" aria-hidden="true">
           <circle
             cx="55"
             cy="55"
@@ -60,17 +60,17 @@ const RadialSkillRing: React.FC<{
             transition={{duration: 1.15, delay: 0.12 + delay, ease: [0.16, 1, 0.3, 1]}}
           />
         </svg>
-        <div className="absolute inset-0 flex items-center justify-center">
-          <span className="font-mono-tabular text-xl font-semibold text-[#141413]">
+        <div className="skill-ring-center">
+          <span className="font-mono-tabular skill-ring-pct">
             {level}%
           </span>
         </div>
       </div>
 
-      <h4 className="mt-4 font-serif-display text-lg font-semibold leading-snug text-[#141413]">
+      <p className="skill-card-label">
         {label}
-      </h4>
-      <p className="mt-1 text-xs text-[#57534E]">{sub}</p>
+      </p>
+      <p className="skill-card-sub">{sub}</p>
     </motion.div>
   );
 };
@@ -88,7 +88,7 @@ const TimelineLogo: React.FC<{
 
   if (resolvedLogo && !imgFailed) {
     return (
-      <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-[#E4DFD4] bg-white p-1.5 shadow-xs sm:h-14 sm:w-14">
+      <div className="timeline-logo-frame">
         <img
           src={resolvedLogo}
           alt={`${item.organization} logo`}
@@ -98,18 +98,18 @@ const TimelineLogo: React.FC<{
           decoding="async"
           referrerPolicy="no-referrer"
           onError={() => setImgFailed(true)}
-          className="h-full w-full object-contain"
+          className="timeline-logo-img"
         />
       </div>
     );
   }
 
   return (
-    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-[#090D16] text-[#C8A25A] sm:h-14 sm:w-14">
+    <div className="timeline-logo-fallback">
       {icon === 'education' ? (
-        <BookOpen className="h-5 w-5" aria-hidden="true" />
+        <BookOpen className="glyph-md" aria-hidden="true" />
       ) : (
-        <Briefcase className="h-5 w-5" aria-hidden="true" />
+        <Briefcase className="glyph-md" aria-hidden="true" />
       )}
     </div>
   );
@@ -119,7 +119,7 @@ const TimelineEntryList: React.FC<{items: TimelineItem[]; icon: 'education' | 'e
   items,
   icon,
 }) => (
-  <div className="mt-6 divide-y divide-[#E4DFD4] border-t border-b border-[#E4DFD4]">
+  <div className="timeline-list">
     {items.map((item, idx) => (
       <motion.article
         key={item.id}
@@ -127,27 +127,24 @@ const TimelineEntryList: React.FC<{items: TimelineItem[]; icon: 'education' | 'e
         whileInView={{opacity: 1, y: 0}}
         viewport={{once: true, amount: 'some'}}
         transition={{duration: 0.42, delay: idx * 0.06, ease: [0.16, 1, 0.3, 1]}}
-        className="flex gap-4 py-7 sm:gap-5"
+        className="timeline-entry"
       >
         <TimelineLogo item={item} icon={icon} />
 
-        <div className="flex-1">
-          <p className="font-mono-tabular text-xs font-semibold text-[#9A6B2F]">{item.period}</p>
-          <h4 className="mt-1.5 font-serif-display text-2xl font-semibold text-[#141413]">
+        <div className="timeline-entry-body">
+          <p className="font-mono-tabular timeline-period">{item.period}</p>
+          <h4 className="timeline-role">
             {item.roleOrDegree}
           </h4>
-          <p className="mt-0.5 text-sm font-semibold text-[#1E3A5F]">
-            {item.organization} · <span className="font-normal text-[#57534E]">{item.location}</span>
+          <p className="timeline-org">
+            {item.organization} · <span className="timeline-location">{item.location}</span>
           </p>
-          <p className="mt-3 text-justify text-[15px] leading-[1.72] text-[#292524]">{item.summary}</p>
+          <p className="timeline-summary">{item.summary}</p>
           {item.highlights.length > 0 && (
-            <ul className="mt-3.5 space-y-1.5 text-justify text-sm text-[#4B5563]">
+            <ul className="timeline-highlights">
               {item.highlights.map((highlight, hIdx) => (
-                <li key={`${item.id}-hl-${hIdx}`} className="flex items-start gap-2.5">
-                  <span
-                    aria-hidden="true"
-                    className="mt-2 h-1 w-1 shrink-0 rounded-full bg-[#9A6B2F]"
-                  />
+                <li key={`${item.id}-hl-${hIdx}`} className="timeline-highlight-item">
+                  <span aria-hidden="true" className="timeline-bullet" />
                   <span>{highlight}</span>
                 </li>
               ))}
@@ -198,33 +195,33 @@ export const CareerTimeline: React.FC<CareerTimelineProps> = ({onEditSection}) =
   };
 
   return (
-    <section id="experience" className="border-b border-[#E4DFD4] bg-white py-18 lg:py-26">
-      <div className="mx-auto max-w-6xl px-6 lg:px-8">
-        <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-16">
-          {/* Left Column: Ronaldo-Style Sticky Chapter Navigator */}
-          <aside className="lg:col-span-4">
-            <div className="lg:sticky lg:top-24">
-              <div className="flex items-center justify-between gap-3">
-                <p className="text-xs font-semibold tracking-[0.14em] text-[#9A6B2F] uppercase">
+    <section id="experience" className="resume-section">
+      <div className="section-container">
+        <div className="resume-grid">
+          {/* Left Column: Sticky Chapter Navigator */}
+          <aside className="resume-sidebar">
+            <div className="resume-sticky-box">
+              <div className="section-header-bar">
+                <p className="section-eyebrow">
                   {resume.eyebrow}
                 </p>
                 {isAdmin && onEditSection && (
                   <button
                     type="button"
                     onClick={onEditSection}
-                    className="inline-flex items-center gap-1.5 rounded border border-[#C8A25A] bg-[#090D16] px-2.5 py-1 text-[11px] font-semibold text-[#C8A25A] transition-colors hover:bg-[#1E293B]"
+                    className="admin-edit-pill"
                   >
-                    <PenSquare className="h-3 w-3" aria-hidden="true" />
+                    <PenSquare className="glyph-xs" aria-hidden="true" />
                     <span>Edit Resume</span>
                   </button>
                 )}
               </div>
-              <h2 className="mt-3 font-serif-display text-3xl font-semibold tracking-tight text-[#141413] sm:text-4xl">
+              <h2 className="section-heading">
                 {resume.heading}
               </h2>
-              <p className="mt-3 text-justify text-sm leading-[1.7] text-[#57534E]">{resume.description}</p>
+              <p className="resume-sidebar-desc">{resume.description}</p>
 
-              <nav aria-label="Resume sections" className="mt-8 flex flex-col gap-1.5">
+              <nav aria-label="Resume sections" className="chapter-nav">
                 {RESUME_CHAPTERS.map((chapter) => {
                   const active = activeChapter === chapter.id;
                   return (
@@ -232,19 +229,10 @@ export const CareerTimeline: React.FC<CareerTimelineProps> = ({onEditSection}) =
                       key={chapter.id}
                       type="button"
                       onClick={() => jumpToChapter(chapter.id)}
-                      className={`group flex items-center gap-3 rounded-md px-3.5 py-2.5 text-left text-sm font-semibold transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#090D16] ${
-                        active
-                          ? 'bg-[#090D16] text-[#F8F6F0]'
-                          : 'text-[#57534E] hover:bg-[#F3EFE6] hover:text-[#141413]'
-                      }`}
+                      className={`chapter-tab ${active ? 'is-active' : ''}`}
                     >
-                      <span
-                        className={`h-[1.5px] transition-all duration-200 ${
-                          active ? 'w-6 bg-[#C8A25A]' : 'w-2.5 bg-[#D6CEBE] group-hover:w-4'
-                        }`}
-                        aria-hidden="true"
-                      />
-                      <span className="font-mono-tabular text-xs opacity-75">{chapter.index}</span>
+                      <span className="chapter-line" aria-hidden="true" />
+                      <span className="font-mono-tabular chapter-index">{chapter.index}</span>
                       <span>{chapter.label}</span>
                     </button>
                   );
@@ -254,31 +242,31 @@ export const CareerTimeline: React.FC<CareerTimelineProps> = ({onEditSection}) =
           </aside>
 
           {/* Right Column: Complete Living Resume Chapters */}
-          <div className="space-y-18 lg:col-span-8">
+          <div className="resume-chapters">
             {/* Chapter 01: Education */}
-            <div id="resume-education" className="scroll-mt-24">
-              <h3 className="font-serif-display text-3xl font-semibold text-[#141413]">
+            <div id="resume-education" className="resume-chapter-block">
+              <h3 className="chapter-heading">
                 Education
               </h3>
               <TimelineEntryList items={resume.education} icon="education" />
             </div>
 
             {/* Chapter 02: Experience */}
-            <div id="resume-experience" className="scroll-mt-24">
-              <h3 className="font-serif-display text-3xl font-semibold text-[#141413]">
+            <div id="resume-experience" className="resume-chapter-block">
+              <h3 className="chapter-heading">
                 Professional Experience
               </h3>
               <TimelineEntryList items={resume.experience} icon="experience" />
             </div>
 
             {/* Chapter 03: Skills & Engineering Practice */}
-            <div id="resume-skills" className="scroll-mt-24">
-              <h3 className="font-serif-display text-3xl font-semibold text-[#141413]">
+            <div id="resume-skills" className="resume-chapter-block">
+              <h3 className="chapter-heading">
                 Skills &amp; Engineering Practice
               </h3>
 
               {/* Animated Circular SVG Radial Rings */}
-              <div className="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-3">
+              <div className="radial-skills-grid">
                 {resume.radialSkills.map((skill, idx) => (
                   <RadialSkillRing
                     key={skill.id || skill.label}
@@ -291,16 +279,16 @@ export const CareerTimeline: React.FC<CareerTimelineProps> = ({onEditSection}) =
               </div>
 
               {/* Animated Horizontal Competency Bars */}
-              <div className="mt-8 grid grid-cols-1 gap-x-10 gap-y-5 rounded-lg border border-[#E4DFD4] bg-[#FBF9F5] p-6 sm:grid-cols-2 sm:p-7">
+              <div className="competency-panel">
                 {resume.competencyBars.map((skill, idx) => (
                   <div key={skill.id || skill.label}>
-                    <div className="flex items-baseline justify-between gap-3 text-sm">
-                      <span className="font-medium text-[#141413]">{skill.label}</span>
-                      <span className="font-mono-tabular text-xs font-semibold text-[#9A6B2F]">
+                    <div className="competency-header">
+                      <span className="competency-name">{skill.label}</span>
+                      <span className="font-mono-tabular competency-val">
                         {skill.level}%
                       </span>
                     </div>
-                    <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-[#E4DFD4]">
+                    <div className="competency-track">
                       <motion.div
                         initial={{scaleX: 0}}
                         whileInView={{scaleX: skill.level / 100}}
@@ -310,8 +298,7 @@ export const CareerTimeline: React.FC<CareerTimelineProps> = ({onEditSection}) =
                           delay: 0.08 + idx * 0.06,
                           ease: [0.16, 1, 0.3, 1],
                         }}
-                        style={{transformOrigin: 'left'}}
-                        className="h-full w-full rounded-full bg-[#090D16]"
+                        className="competency-fill"
                       />
                     </div>
                   </div>
@@ -319,7 +306,7 @@ export const CareerTimeline: React.FC<CareerTimelineProps> = ({onEditSection}) =
               </div>
 
               {/* Technical Disciplines Matrix */}
-              <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <dl className="focus-matrix">
                 {resume.focusAreas.map((focus, idx) => (
                   <motion.div
                     key={focus.id || focus.index}
@@ -327,31 +314,31 @@ export const CareerTimeline: React.FC<CareerTimelineProps> = ({onEditSection}) =
                     whileInView={{opacity: 1, y: 0}}
                     viewport={{once: true, amount: 'some'}}
                     transition={{duration: 0.4, delay: idx * 0.04}}
-                    className="rounded-lg border border-[#E4DFD4] bg-white p-5 transition-colors hover:border-[#9A6B2F]"
+                    className="focus-card"
                   >
-                    <div className="flex items-center justify-between text-xs">
-                      <span className="font-mono-tabular font-semibold text-[#9A6B2F]">
+                    <div className="focus-card-meta">
+                      <span className="font-mono-tabular focus-card-index">
                         {focus.index} · {focus.discipline}
                       </span>
-                      <Compass className="h-3.5 w-3.5 text-[#78716C]" aria-hidden="true" />
+                      <Compass className="glyph-14 glyph-muted" aria-hidden="true" />
                     </div>
-                    <h4 className="mt-2 font-serif-display text-xl font-semibold text-[#141413]">
+                    <dt className="focus-card-title">
                       {focus.title}
-                    </h4>
-                    <p className="mt-2 text-justify text-sm leading-[1.68] text-[#57534E]">
+                    </dt>
+                    <dd className="focus-card-desc">
                       {focus.description}
-                    </p>
+                    </dd>
                   </motion.div>
                 ))}
-              </div>
+              </dl>
             </div>
 
             {/* Chapter 04: Honors & Distinctions */}
-            <div id="resume-honors" className="scroll-mt-24">
-              <h3 className="font-serif-display text-3xl font-semibold text-[#141413]">
+            <div id="resume-honors" className="resume-chapter-block">
+              <h3 className="chapter-heading">
                 Honors &amp; Distinctions
               </h3>
-              <div className="mt-6 divide-y divide-[#E4DFD4] border-t border-b border-[#E4DFD4]">
+              <div className="honors-list">
                 {resume.honors.map((honor, idx) => (
                   <motion.div
                     key={honor.id || honor.title}
@@ -359,20 +346,20 @@ export const CareerTimeline: React.FC<CareerTimelineProps> = ({onEditSection}) =
                     whileInView={{opacity: 1, x: 0}}
                     viewport={{once: true, amount: 'some'}}
                     transition={{duration: 0.4, delay: idx * 0.06}}
-                    className="flex items-start justify-between gap-4 py-5"
+                    className="honor-row"
                   >
-                    <div className="flex items-start gap-4">
-                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#F3EFE6] text-[#9A6B2F]">
-                        <Award className="h-4 w-4" aria-hidden="true" />
+                    <div className="honor-main">
+                      <div className="honor-badge">
+                        <Award className="glyph-sm" aria-hidden="true" />
                       </div>
                       <div>
-                        <p className="font-serif-display text-xl font-semibold text-[#141413]">
+                        <p className="honor-title">
                           {honor.title}
                         </p>
-                        <p className="mt-0.5 text-sm text-[#57534E]">{honor.institution}</p>
+                        <p className="honor-institution">{honor.institution}</p>
                       </div>
                     </div>
-                    <span className="font-mono-tabular shrink-0 text-xs font-semibold text-[#9A6B2F]">
+                    <span className="font-mono-tabular honor-year">
                       {honor.year}
                     </span>
                   </motion.div>

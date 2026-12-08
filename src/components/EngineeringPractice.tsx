@@ -1,6 +1,6 @@
 import React, {useEffect, useMemo, useState} from 'react';
 import {AnimatePresence, motion} from 'motion/react';
-import {ArrowLeft, ArrowRight, ArrowUpRight, PenSquare, X} from 'lucide-react';
+import {ArrowLeft, ArrowRight, ArrowUpRight, PenSquare, X} from './Icons';
 import {useSiteContent} from '../context/SiteContentContext';
 import {EngineeringWorkItem} from '../types/siteContent';
 import {resolveSiteAssetUrl} from '../utils/assetResolver';
@@ -50,39 +50,36 @@ export const EngineeringPractice: React.FC<EngineeringPracticeProps> = ({onEditS
   const nextWork = activeWorkIdx >= 0 && activeWorkIdx < works.length - 1 ? works[activeWorkIdx + 1] : null;
 
   return (
-    <section
-      id="works"
-      className="border-b border-white/10 bg-[#090D16] py-18 text-[#F8F6F0] lg:py-26"
-    >
-      <div className="mx-auto max-w-6xl px-6 lg:px-8">
+    <section id="works" className="works-section">
+      <div className="section-container">
         {/* Section Header + Animated Seismic Response Waveform */}
-        <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-end">
+        <div className="works-intro-grid">
           <motion.div
             initial={{opacity: 0, y: 18}}
             whileInView={{opacity: 1, y: 0}}
             viewport={{once: true, amount: 'some'}}
             transition={{duration: 0.5, ease: [0.16, 1, 0.3, 1]}}
-            className="lg:col-span-7"
+            className="works-intro-copy"
           >
-            <div className="flex items-center justify-between gap-4">
-              <p className="text-xs font-semibold tracking-[0.14em] text-[#C8A25A] uppercase">
+            <div className="section-header-bar">
+              <p className="section-eyebrow section-eyebrow-dark">
                 {worksSection.eyebrow}
               </p>
               {isAdmin && onEditSection && (
                 <button
                   type="button"
                   onClick={onEditSection}
-                  className="inline-flex items-center gap-1.5 rounded border border-[#C8A25A]/60 bg-[#C8A25A]/10 px-2.5 py-1 text-[11px] font-semibold text-[#C8A25A] transition-colors hover:bg-[#C8A25A]/20"
+                  className="admin-edit-pill admin-edit-pill-dark"
                 >
-                  <PenSquare className="h-3 w-3" aria-hidden="true" />
+                  <PenSquare className="glyph-xs" aria-hidden="true" />
                   <span>Edit Works</span>
                 </button>
               )}
             </div>
-            <h2 className="mt-3 font-serif-display text-3xl font-semibold tracking-tight text-[#F8F6F0] sm:text-5xl">
+            <h2 className="section-heading-lg section-heading-light">
               {worksSection.heading}
             </h2>
-            <p className="mt-4 max-w-2xl text-justify text-[15.5px] leading-[1.72] text-[#CBD5E1]">
+            <p className="works-intro-desc">
               {worksSection.description}
             </p>
           </motion.div>
@@ -93,14 +90,14 @@ export const EngineeringPractice: React.FC<EngineeringPracticeProps> = ({onEditS
             whileInView={{opacity: 1, y: 0}}
             viewport={{once: true, amount: 'some'}}
             transition={{duration: 0.5, delay: 0.1, ease: [0.16, 1, 0.3, 1]}}
-            className="lg:col-span-5"
+            className="works-waveform-col"
           >
-            <div className="rounded-lg border border-white/10 bg-[#0F1624] px-4 py-3">
-              <div className="flex items-center justify-between text-[11px] text-[#94A3B8]">
+            <div className="works-waveform-card">
+              <div className="works-waveform-meta">
                 <span>{worksSection.waveformLabel}</span>
-                <span className="font-mono-tabular text-[#C8A25A]">{worksSection.waveformTag}</span>
+                <span className="font-mono-tabular works-waveform-tag">{worksSection.waveformTag}</span>
               </div>
-              <svg viewBox="0 0 360 48" className="mt-1.5 h-11 w-full" fill="none" aria-hidden="true">
+              <svg viewBox="0 0 360 48" className="works-waveform-svg" fill="none" aria-hidden="true">
                 <line
                   x1="0"
                   y1="24"
@@ -125,11 +122,11 @@ export const EngineeringPractice: React.FC<EngineeringPracticeProps> = ({onEditS
           </motion.div>
         </div>
 
-        {/* Alex Rivera Style Interactive Category Filter Bar */}
+        {/* Interactive Category Filter Bar */}
         <div
           role="tablist"
           aria-label="Filter structural engineering works"
-          className="mt-10 flex flex-wrap items-center gap-2 border-b border-white/10 pb-5"
+          className="works-tablist"
         >
           {FILTER_CATEGORIES.map((category) => {
             const active = selectedCategory === category;
@@ -140,42 +137,34 @@ export const EngineeringPractice: React.FC<EngineeringPracticeProps> = ({onEditS
                 role="tab"
                 aria-selected={active}
                 onClick={() => setSelectedCategory(category)}
-                className={`relative min-h-[40px] rounded-md px-4 py-2 text-xs font-semibold whitespace-nowrap shrink-0 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8A25A] ${
-                  active
-                    ? 'text-[#090D16]'
-                    : 'bg-white/5 text-[#CBD5E1] hover:bg-white/10 hover:text-[#F8F6F0]'
-                }`}
+                className={`works-tab-btn ${active ? 'is-active' : ''}`}
               >
                 {active && (
                   <motion.span
                     layoutId="worksFilterIndicator"
                     transition={{type: 'spring', stiffness: 380, damping: 32}}
-                    className="absolute inset-0 rounded-md bg-[#C8A25A]"
+                    className="works-tab-indicator"
                   />
                 )}
-                <span className="relative z-10">{category}</span>
+                <span className="works-tab-label">{category}</span>
               </button>
             );
           })}
         </div>
 
-        {/* Marrakesh-Inspired Staggered Asymmetric Masonry Works Grid */}
-        <motion.div
-          layout
-          className="mt-10 grid grid-cols-1 gap-7 md:grid-cols-12 md:items-start lg:gap-8"
-        >
+        {/* Staggered Asymmetric Masonry Works Grid */}
+        <motion.div layout className="works-masonry">
           <AnimatePresence mode="popLayout">
             {filteredWorks.map((work, idx) => {
-              let colClass = 'md:col-span-6';
-              let aspectClass = 'aspect-[16/10]';
+              let spanClass = 'work-span-half';
+              let isTall = false;
               if (selectedCategory === 'All Works') {
                 const pairPos = idx % 4;
                 if (pairPos === 0 || pairPos === 3) {
-                  colClass = 'md:col-span-7';
-                  aspectClass = 'aspect-[16/10]';
+                  spanClass = 'work-span-wide';
                 } else {
-                  colClass = 'md:col-span-5 md:mt-10';
-                  aspectClass = 'aspect-[4/3]';
+                  spanClass = 'work-span-narrow';
+                  isTall = true;
                 }
               }
 
@@ -190,14 +179,14 @@ export const EngineeringPractice: React.FC<EngineeringPracticeProps> = ({onEditS
                   viewport={{once: true, amount: 'some'}}
                   exit={{opacity: 0, scale: 0.96}}
                   transition={{duration: 0.42, delay: (idx % 2) * 0.08, ease: [0.16, 1, 0.3, 1]}}
-                  className={`group ${colClass}`}
+                  className={spanClass}
                 >
                   <button
                     type="button"
                     onClick={() => setActiveWork(work)}
-                    className="block w-full overflow-hidden rounded-lg border border-white/12 bg-[#0F1624] text-left transition-colors duration-200 hover:border-[#C8A25A]/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8A25A]"
+                    className="work-card-btn"
                   >
-                    <div className={`relative w-full overflow-hidden ${aspectClass}`}>
+                    <div className={`work-card-media ${isTall ? 'is-tall' : ''}`}>
                       {coverSrc && (
                         <img
                           src={coverSrc}
@@ -206,23 +195,19 @@ export const EngineeringPractice: React.FC<EngineeringPracticeProps> = ({onEditS
                           height={640}
                           loading="lazy"
                           decoding="async"
-                          className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.06]"
+                          className="work-card-photo"
                         />
                       )}
-                      <div className="absolute inset-0 bg-gradient-to-t from-[#090D16] via-[#090D16]/25 to-transparent opacity-85 transition-opacity duration-300 group-hover:opacity-75" />
+                      <div className="work-card-scrim" />
 
-                      {/* Marrakesh-Style Rotating Circular Corner Action Badge */}
-                      <span
-                        aria-hidden="true"
-                        className="absolute top-4 right-4 flex h-10 w-10 items-center justify-center rounded-full border border-white/25 bg-[#090D16]/75 text-[#F8F6F0] backdrop-blur-sm transition-all duration-300 group-hover:rotate-45 group-hover:border-[#C8A25A] group-hover:bg-[#C8A25A] group-hover:text-[#090D16]"
-                      >
-                        <ArrowUpRight className="h-4 w-4" />
+                      <span aria-hidden="true" className="work-card-badge">
+                        <ArrowUpRight className="glyph-sm" />
                       </span>
                     </div>
 
-                    <div className="p-6 sm:p-7">
-                      <div className="flex flex-wrap items-center gap-2 text-xs text-[#94A3B8]">
-                        <span className="font-mono-tabular font-semibold text-[#C8A25A]">
+                    <div className="work-card-body">
+                      <div className="work-card-meta">
+                        <span className="font-mono-tabular work-card-index">
                           {work.index}
                         </span>
                         <span aria-hidden="true">·</span>
@@ -231,17 +216,17 @@ export const EngineeringPractice: React.FC<EngineeringPracticeProps> = ({onEditS
                         <span className="font-mono-tabular">{work.year}</span>
                       </div>
 
-                      <h3 className="mt-2.5 font-serif-display text-2xl font-semibold leading-snug text-[#F8F6F0] transition-colors group-hover:text-[#C8A25A]">
+                      <span className="work-card-title">
                         {work.title}
-                      </h3>
+                      </span>
 
-                      <p className="mt-2 text-xs font-medium text-[#CBD5E1]">
+                      <span className="work-card-org">
                         {work.institution} · {work.advisorOrRole}
-                      </p>
+                      </span>
 
-                      <p className="mt-3 line-clamp-2 text-justify text-sm leading-[1.68] text-[#94A3B8]">
+                      <span className="work-card-summary">
                         {work.summary}
-                      </p>
+                      </span>
                     </div>
                   </button>
                 </motion.article>
@@ -262,7 +247,7 @@ export const EngineeringPractice: React.FC<EngineeringPracticeProps> = ({onEditS
             animate={{opacity: 1}}
             exit={{opacity: 0}}
             transition={{duration: 0.2}}
-            className="fixed inset-0 z-50 flex items-center justify-center bg-[#05080E]/85 p-4 backdrop-blur-sm sm:p-6"
+            className="modal-backdrop"
             onClick={(e) => {
               if (e.target === e.currentTarget) setActiveWork(null);
             }}
@@ -272,28 +257,28 @@ export const EngineeringPractice: React.FC<EngineeringPracticeProps> = ({onEditS
               animate={{opacity: 1, y: 0, scale: 1}}
               exit={{opacity: 0, y: 12, scale: 0.98}}
               transition={{duration: 0.28, ease: [0.16, 1, 0.3, 1]}}
-              className="relative max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-lg border border-white/15 bg-[#0F1624] text-[#F8F6F0] shadow-2xl"
+              className="case-modal-panel"
             >
               <button
                 type="button"
                 onClick={() => setActiveWork(null)}
                 aria-label="Close case study"
-                className="sticky top-4 float-right z-20 mr-4 mt-4 inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/20 bg-[#090D16]/85 text-[#F8F6F0] backdrop-blur-sm transition-colors hover:border-[#C8A25A] hover:text-[#C8A25A]"
+                className="case-modal-close"
               >
-                <X className="h-4 w-4" aria-hidden="true" />
+                <X className="glyph-sm" aria-hidden="true" />
               </button>
 
-              <div className="aspect-[16/9] w-full overflow-hidden bg-[#090D16]">
+              <div className="case-modal-cover">
                 <img
                   src={resolveSiteAssetUrl(activeWork.image)}
                   alt={activeWork.imageAlt}
-                  className="h-full w-full object-cover"
+                  className="case-modal-cover-img"
                 />
               </div>
 
-              <div className="p-6 sm:p-8">
-                <div className="flex flex-wrap items-center gap-2 text-xs text-[#94A3B8]">
-                  <span className="font-mono-tabular font-semibold text-[#C8A25A]">
+              <div className="case-modal-body">
+                <div className="work-card-meta">
+                  <span className="font-mono-tabular work-card-index">
                     Case Study {activeWork.index}
                   </span>
                   <span aria-hidden="true">·</span>
@@ -302,29 +287,26 @@ export const EngineeringPractice: React.FC<EngineeringPracticeProps> = ({onEditS
                   <span className="font-mono-tabular">{activeWork.year}</span>
                 </div>
 
-                <h3
-                  id="case-study-title"
-                  className="mt-3 font-serif-display text-3xl font-semibold leading-tight text-[#F8F6F0] sm:text-4xl"
-                >
+                <h3 id="case-study-title" className="case-modal-title">
                   {activeWork.title}
                 </h3>
 
-                <p className="mt-2 text-sm font-medium text-[#C8A25A]">
+                <p className="case-modal-org">
                   {activeWork.institution} · {activeWork.advisorOrRole}
                 </p>
 
-                <p className="mt-5 text-justify text-[15.5px] leading-[1.78] text-[#CBD5E1]">
+                <p className="case-modal-summary">
                   {activeWork.summary}
                 </p>
 
-                <div className="mt-7 border-t border-white/10 pt-6">
-                  <h4 className="text-xs font-semibold tracking-[0.12em] text-[#C8A25A] uppercase">
+                <div className="case-modal-scope">
+                  <h4 className="case-modal-scope-heading">
                     Methodology &amp; Engineering Scope
                   </h4>
-                  <ul className="mt-4 space-y-3 text-justify text-sm leading-[1.7] text-[#E2E8F0]">
+                  <ul className="case-modal-steps">
                     {activeWork.methodology.map((step, i) => (
-                      <li key={i} className="flex items-start gap-3">
-                        <span className="font-mono-tabular mt-0.5 text-xs font-semibold text-[#C8A25A]">
+                      <li key={i} className="case-modal-step">
+                        <span className="font-mono-tabular case-modal-step-idx">
                           0{i + 1}
                         </span>
                         <span>{step}</span>
@@ -333,12 +315,12 @@ export const EngineeringPractice: React.FC<EngineeringPracticeProps> = ({onEditS
                   </ul>
                 </div>
 
-                <div className="mt-7 flex flex-col gap-4 border-t border-white/10 pt-5 sm:flex-row sm:items-center sm:justify-between">
+                <div className="case-modal-deliverables">
                   <div>
-                    <p className="text-[11px] font-semibold tracking-wider text-[#94A3B8] uppercase">
+                    <p className="case-modal-deliv-label">
                       Deliverables
                     </p>
-                    <p className="mt-1 text-xs font-medium text-[#F8F6F0]">
+                    <p className="case-modal-deliv-val">
                       {activeWork.deliverables}
                     </p>
                   </div>
@@ -348,26 +330,26 @@ export const EngineeringPractice: React.FC<EngineeringPracticeProps> = ({onEditS
                       href={activeWork.externalUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex min-h-[40px] shrink-0 items-center gap-1.5 rounded-md bg-[#C8A25A] px-4 py-2 text-xs font-semibold text-[#090D16] transition-colors hover:bg-[#D9B672]"
+                      className="case-modal-portal-link"
                     >
                       <span>Visit Live Portal</span>
-                      <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                      <ArrowUpRight className="glyph-14" aria-hidden="true" />
                     </a>
                   )}
                 </div>
 
-                <div className="mt-7 grid grid-cols-1 gap-3 border-t border-white/10 pt-5 sm:grid-cols-2">
+                <div className="case-modal-pager">
                   {prevWork ? (
                     <button
                       type="button"
                       onClick={() => setActiveWork(prevWork)}
-                      className="flex flex-col items-start rounded-md border border-white/10 bg-[#090D16] p-3.5 text-left transition-colors hover:border-[#C8A25A]"
+                      className="case-pager-btn is-prev"
                     >
-                      <span className="inline-flex items-center gap-1 text-[11px] text-[#94A3B8]">
-                        <ArrowLeft className="h-3 w-3" aria-hidden="true" />
+                      <span className="case-pager-kicker">
+                        <ArrowLeft className="glyph-xs" aria-hidden="true" />
                         <span>Previous Work</span>
                       </span>
-                      <span className="mt-1 line-clamp-1 font-serif-display text-base font-semibold text-[#F8F6F0]">
+                      <span className="case-pager-title">
                         {prevWork.title}
                       </span>
                     </button>
@@ -379,13 +361,13 @@ export const EngineeringPractice: React.FC<EngineeringPracticeProps> = ({onEditS
                     <button
                       type="button"
                       onClick={() => setActiveWork(nextWork)}
-                      className="flex flex-col items-end rounded-md border border-white/10 bg-[#090D16] p-3.5 text-right transition-colors hover:border-[#C8A25A]"
+                      className="case-pager-btn is-next"
                     >
-                      <span className="inline-flex items-center gap-1 text-[11px] text-[#94A3B8]">
+                      <span className="case-pager-kicker">
                         <span>Next Work</span>
-                        <ArrowRight className="h-3 w-3" aria-hidden="true" />
+                        <ArrowRight className="glyph-xs" aria-hidden="true" />
                       </span>
-                      <span className="mt-1 line-clamp-1 font-serif-display text-base font-semibold text-[#F8F6F0]">
+                      <span className="case-pager-title">
                         {nextWork.title}
                       </span>
                     </button>

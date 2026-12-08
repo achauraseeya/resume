@@ -11,7 +11,7 @@ import {
   Trash2,
   Upload,
   X,
-} from 'lucide-react';
+} from './Icons';
 import {SiteContent} from '../types/siteContent';
 import {readOptimizedUploadDataUrl, resolveSiteAssetUrl} from '../utils/assetResolver';
 import {convertPortraitToTransparent} from '../utils/portraitCutout';

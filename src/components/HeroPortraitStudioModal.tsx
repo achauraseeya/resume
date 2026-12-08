@@ -1,6 +1,6 @@
 import React, {useEffect, useRef, useState} from 'react';
 import {AnimatePresence, motion} from 'motion/react';
-import {Download, RotateCcw, Upload, X} from 'lucide-react';
+import {Download, RotateCcw, Upload, X} from './Icons';
 import {convertPortraitToTransparent} from '../utils/portraitCutout';
 
 interface HeroPortraitStudioModalProps {

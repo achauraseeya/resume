@@ -51,7 +51,7 @@ export function renderSanitizedBloggerHtml(
 
   if (typeof window === 'undefined' || typeof DOMParser === 'undefined') {
     const plain = html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
-    return [<p key="ssr-fallback" className="text-justify">{plain}</p>];
+    return [<p key="ssr-fallback" className="prose-paragraph">{plain}</p>];
   }
 
   const parser = new DOMParser();
@@ -76,11 +76,11 @@ export function renderSanitizedBloggerHtml(
       if (!isTrustedEmbedIframe(src)) return null;
       const key = `node-${keyCounter++}`;
       return (
-        <div key={key} className="my-6 overflow-hidden rounded-lg border border-[#E5E2DA] bg-white">
+        <div key={key} className="prose-embed-box">
           <iframe
             src={normalizeMediaUrl(src!)}
             title={el.getAttribute('title') || 'Embedded Form'}
-            className="min-h-[540px] w-full border-0"
+            className="prose-embed-frame"
             loading="lazy"
           />
         </div>
@@ -100,7 +100,7 @@ export function renderSanitizedBloggerHtml(
       case 'br':
         return <br key={key} />;
       case 'hr':
-        return <hr key={key} className="my-8 border-[#E5E2DA]" />;
+        return <hr key={key} className="prose-divider" />;
       case 'img': {
         const rawSrc =
           el.getAttribute('src') ||
@@ -111,24 +111,20 @@ export function renderSanitizedBloggerHtml(
         const normalizedSrc = normalizeMediaUrl(rawSrc);
         const alt = el.getAttribute('alt') || 'Article illustration';
         return (
-          <figure
-            key={key}
-            className="my-7 overflow-hidden rounded-lg border border-[#E5E2DA] bg-[#F8F7F4] p-2"
-          >
+          <figure key={key} className="prose-figure">
             <img
               src={normalizedSrc}
               alt={alt}
               referrerPolicy="no-referrer"
               loading="eager"
               decoding="async"
-              className="mx-auto block h-auto max-h-[520px] w-auto max-w-full rounded object-contain"
+              className="prose-figure-img"
             />
           </figure>
         );
       }
       case 'a': {
         const href = el.getAttribute('href');
-        // Unwrap image-only lightbox anchors so block <figure> never nests inside an inline <a>
         if (isImageOnlyAnchor(el)) {
           return <React.Fragment key={key}>{children}</React.Fragment>;
         }
@@ -148,7 +144,7 @@ export function renderSanitizedBloggerHtml(
                   }
                 }
               }}
-              className="font-medium text-[#1E3A5F] underline decoration-[#1E3A5F]/40 underline-offset-4 transition-colors hover:text-[#111827] hover:decoration-[#111827]"
+              className="prose-link"
             >
               {children}
             </a>
@@ -159,7 +155,7 @@ export function renderSanitizedBloggerHtml(
             key={key}
             href={href!}
             {...(sameSite ? {} : {target: '_blank', rel: 'noopener noreferrer'})}
-            className="font-medium text-[#1E3A5F] underline decoration-[#1E3A5F]/40 underline-offset-4 transition-colors hover:text-[#111827] hover:decoration-[#111827]"
+            className="prose-link"
           >
             {children}
           </a>
@@ -168,7 +164,7 @@ export function renderSanitizedBloggerHtml(
       case 'td': {
         if (el.classList.contains('tr-caption')) {
           return (
-            <figcaption key={key} className="mt-1 mb-5 text-center text-xs italic text-[#57534E]">
+            <figcaption key={key} className="prose-caption">
               {children}
             </figcaption>
           );
@@ -182,7 +178,7 @@ export function renderSanitizedBloggerHtml(
           return null;
         }
         return (
-          <p key={key} className="mb-5 text-justify text-[16px] leading-[1.78] text-[#292524]">
+          <p key={key} className="prose-paragraph">
             {children}
           </p>
         );
@@ -190,58 +186,46 @@ export function renderSanitizedBloggerHtml(
       case 'h1':
       case 'h2':
         return (
-          <h2
-            key={key}
-            className="mt-9 mb-4 font-serif-display text-2xl font-semibold tracking-tight text-[#111827]"
-          >
+          <h2 key={key} className="prose-h2">
             {children}
           </h2>
         );
       case 'h3':
       case 'h4':
         return (
-          <h3
-            key={key}
-            className="mt-7 mb-3 font-serif-display text-xl font-semibold text-[#111827]"
-          >
+          <h3 key={key} className="prose-h3">
             {children}
           </h3>
         );
       case 'strong':
       case 'b':
         return (
-          <strong key={key} className="font-semibold text-[#111827]">
+          <strong key={key} className="prose-strong">
             {children}
           </strong>
         );
       case 'em':
       case 'i':
         return (
-          <em key={key} className="italic text-[#292524]">
+          <em key={key} className="prose-em">
             {children}
           </em>
         );
       case 'u':
         return (
-          <span key={key} className="underline underline-offset-4">
+          <span key={key} className="prose-underline">
             {children}
           </span>
         );
       case 'ul':
         return (
-          <ul
-            key={key}
-            className="mb-5 ml-5 list-disc space-y-2 text-justify text-[16px] leading-[1.75] text-[#292524]"
-          >
+          <ul key={key} className="prose-ul">
             {children}
           </ul>
         );
       case 'ol':
         return (
-          <ol
-            key={key}
-            className="mb-5 ml-5 list-decimal space-y-2 text-justify text-[16px] leading-[1.75] text-[#292524]"
-          >
+          <ol key={key} className="prose-ol">
             {children}
           </ol>
         );
@@ -249,10 +233,7 @@ export function renderSanitizedBloggerHtml(
         return <li key={key}>{children}</li>;
       case 'blockquote':
         return (
-          <blockquote
-            key={key}
-            className="my-6 rounded-lg border border-[#E5E2DA] bg-[#F3F1EC] px-6 py-4 text-justify font-serif-display text-lg italic leading-relaxed text-[#1F2937]"
-          >
+          <blockquote key={key} className="prose-quote">
             {children}
           </blockquote>
         );
@@ -263,7 +244,7 @@ export function renderSanitizedBloggerHtml(
           return null;
         }
         return (
-          <div key={key} className="mb-4 text-justify text-[16px] leading-[1.78] text-[#292524]">
+          <div key={key} className="prose-block">
             {children}
           </div>
         );

@@ -1,6 +1,6 @@
 import React, {useRef} from 'react';
 import {motion, useScroll, useTransform} from 'motion/react';
-import {ArrowRight, ArrowUpRight, PenSquare} from 'lucide-react';
+import {ArrowRight, ArrowUpRight, PenSquare} from './Icons';
 import {useSiteContent} from '../context/SiteContentContext';
 import {resolveSiteAssetUrl} from '../utils/assetResolver';
 
@@ -24,20 +24,20 @@ export const AboutAndHonors: React.FC<AboutAndHonorsProps> = ({onEditSection}) =
     <section
       ref={sectionRef}
       id="about"
-      className="border-b border-[#E4DFD4] bg-[#FBF9F5] py-18 lg:py-26"
+      className="about-section"
     >
-      <div className="mx-auto max-w-6xl px-6 lg:px-8">
-        <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:items-start lg:gap-16">
+      <div className="section-container">
+        <div className="about-grid">
           {/* Left Column: Parallax Drafting Study & Academic Mentors */}
-          <div className="lg:col-span-5">
+          <div className="about-aside">
             <motion.figure
               initial={{opacity: 0, y: 20}}
               whileInView={{opacity: 1, y: 0}}
               viewport={{once: true, amount: 'some'}}
               transition={{duration: 0.55, ease: [0.16, 1, 0.3, 1]}}
-              className="relative overflow-hidden rounded-lg border border-[#D6CEBE] bg-[#F3EFE6]"
+              className="about-figure"
             >
-              <div className="aspect-[4/3] overflow-hidden">
+              <div className="about-figure-frame">
                 {figureSrc && (
                   <motion.img
                     style={{y: imageParallaxY, scale: 1.1}}
@@ -47,13 +47,13 @@ export const AboutAndHonors: React.FC<AboutAndHonorsProps> = ({onEditSection}) =
                     height={900}
                     loading="lazy"
                     decoding="async"
-                    className="h-full w-full object-cover"
+                    className="about-figure-img"
                   />
                 )}
               </div>
-              <figcaption className="flex items-center justify-between border-t border-[#D6CEBE] bg-white px-4 py-3 text-xs text-[#57534E]">
-                <span className="font-serif-display italic">{about.figureCaption}</span>
-                <span className="font-mono-tabular font-medium text-[#9A6B2F]">
+              <figcaption className="about-figcaption">
+                <span className="font-serif-display about-figcaption-title">{about.figureCaption}</span>
+                <span className="font-mono-tabular about-figcaption-tag">
                   {about.figureTag}
                 </span>
               </figcaption>
@@ -66,56 +66,56 @@ export const AboutAndHonors: React.FC<AboutAndHonorsProps> = ({onEditSection}) =
                 whileInView={{opacity: 1, y: 0}}
                 viewport={{once: true, amount: 'some'}}
                 transition={{duration: 0.45, delay: 0.1, ease: [0.16, 1, 0.3, 1]}}
-                className="mt-8 divide-y divide-[#E4DFD4] border-t border-b border-[#E4DFD4]"
+                className="about-highlights"
               >
                 {about.highlights.map((item) => (
-                  <div key={item.id} className="py-4">
-                    <p className="text-[11px] font-semibold tracking-[0.12em] text-[#9A6B2F] uppercase">
+                  <div key={item.id} className="about-highlight-row">
+                    <p className="about-highlight-eyebrow">
                       {item.eyebrow}
                     </p>
-                    <p className="mt-1 text-sm font-semibold text-[#141413]">{item.title}</p>
-                    <p className="text-xs text-[#57534E]">{item.subtitle}</p>
+                    <p className="about-highlight-title">{item.title}</p>
+                    <p className="about-highlight-sub">{item.subtitle}</p>
                   </div>
                 ))}
               </motion.div>
             )}
           </div>
 
-          {/* Right Column: Ronaldo-Style Intro + Dropcap Biography + Dossier Table */}
+          {/* Right Column: Biography + Dossier Table */}
           <motion.div
             initial={{opacity: 0, y: 20}}
             whileInView={{opacity: 1, y: 0}}
             viewport={{once: true, amount: 'some'}}
             transition={{duration: 0.55, ease: [0.16, 1, 0.3, 1]}}
-            className="lg:col-span-7"
+            className="about-main"
           >
-            <div className="flex items-center justify-between gap-4">
-              <p className="text-xs font-semibold tracking-[0.14em] text-[#9A6B2F] uppercase">
+            <div className="section-header-bar">
+              <p className="section-eyebrow">
                 {about.eyebrow}
               </p>
               {isAdmin && onEditSection && (
                 <button
                   type="button"
                   onClick={onEditSection}
-                  className="inline-flex items-center gap-1.5 rounded border border-[#C8A25A] bg-[#090D16] px-2.5 py-1 text-[11px] font-semibold text-[#C8A25A] transition-colors hover:bg-[#1E293B]"
+                  className="admin-edit-pill"
                 >
-                  <PenSquare className="h-3 w-3" aria-hidden="true" />
+                  <PenSquare className="glyph-xs" aria-hidden="true" />
                   <span>Edit About</span>
                 </button>
               )}
             </div>
 
-            <h2 className="mt-3 font-serif-display text-3xl font-semibold tracking-tight text-[#141413] sm:text-5xl">
+            <h2 className="section-heading-lg">
               {about.heading}
             </h2>
 
-            <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#57534E]">
+            <div className="about-meta-line">
               <span className="font-mono-tabular">{about.pronunciation}</span>
               <span aria-hidden="true">·</span>
               <span>{about.subtitle}</span>
             </div>
 
-            <div className="mt-7 space-y-4 text-justify text-[15.5px] leading-[1.78] text-[#292524]">
+            <div className="about-prose">
               {about.paragraphs.map((paragraph, index) => (
                 <motion.p
                   key={index}
@@ -131,21 +131,21 @@ export const AboutAndHonors: React.FC<AboutAndHonorsProps> = ({onEditSection}) =
             </div>
 
             {/* Structured Personal Dossier Table */}
-            <dl className="mt-9 grid grid-cols-1 gap-x-8 gap-y-4 border-t border-b border-[#E4DFD4] py-6 sm:grid-cols-2">
+            <dl className="dossier-list">
               {about.dossier.map((row) => (
-                <div key={row.id || row.label} className="flex flex-col gap-0.5">
-                  <dt className="text-[11px] font-semibold tracking-[0.1em] text-[#78716C] uppercase">
+                <div key={row.id || row.label} className="dossier-row">
+                  <dt className="dossier-term">
                     {row.label}
                   </dt>
                   <dd
-                    className={`text-sm font-semibold text-[#141413] ${
+                    className={`dossier-value ${
                       row.mono ? 'font-mono-tabular' : ''
                     }`}
                   >
                     {row.href ? (
                       <a
                         href={row.href}
-                        className="underline decoration-[#D6CEBE] underline-offset-4 transition-colors hover:text-[#9A6B2F] hover:decoration-[#9A6B2F]"
+                        className="dossier-link"
                       >
                         {row.value}
                       </a>
@@ -157,24 +157,24 @@ export const AboutAndHonors: React.FC<AboutAndHonorsProps> = ({onEditSection}) =
               ))}
             </dl>
 
-            <div className="mt-7 flex flex-wrap items-center gap-3">
+            <div className="about-actions">
               {brand.cvDownloadUrl && (
                 <a
                   href={brand.cvDownloadUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex min-h-[44px] items-center gap-2 rounded-md bg-[#090D16] px-5 py-2.5 text-xs font-semibold tracking-wide text-[#F8F6F0] transition-colors hover:bg-[#1E3A5F]"
+                  className="btn-obsidian-solid"
                 >
                   <span>{about.primaryCtaLabel}</span>
-                  <ArrowUpRight className="h-4 w-4 text-[#C8A25A]" aria-hidden="true" />
+                  <ArrowUpRight className="glyph-sm glyph-gold" aria-hidden="true" />
                 </a>
               )}
               <a
                 href="#works"
-                className="inline-flex min-h-[44px] items-center gap-2 rounded-md border border-[#D6CEBE] bg-white px-5 py-2.5 text-xs font-semibold text-[#141413] transition-colors hover:border-[#090D16]"
+                className="btn-paper-outline"
               >
                 <span>{about.secondaryCtaLabel}</span>
-                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                <ArrowRight className="glyph-14" aria-hidden="true" />
               </a>
             </div>
           </motion.div>

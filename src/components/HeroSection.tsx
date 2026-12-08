@@ -1,6 +1,6 @@
 import React, {lazy, Suspense, useEffect, useState} from 'react';
 import {AnimatePresence, motion, useMotionValue, useSpring, useTransform} from 'motion/react';
-import {ArrowDown, ArrowUpRight, Camera, PenSquare} from 'lucide-react';
+import {ArrowDown, ArrowUpRight, Camera, PenSquare} from './Icons';
 import {useSiteContent} from '../context/SiteContentContext';
 import {resolveSiteAssetUrl} from '../utils/assetResolver';
 import {isSameSiteBloggerUrl} from '../services/bloggerSync';
@@ -15,6 +15,20 @@ interface HeroSectionProps {
   onEditSection?: () => void;
   onNavigateUrl?: (href: string) => boolean;
 }
+
+const ROLE_TONE_CLASSES: Record<string, string> = {
+  structural: 'role-tone-structural',
+  moud: 'role-tone-moud',
+  msrit: 'role-tone-msrit',
+  writer: 'role-tone-writer',
+};
+
+const ROLE_DOT_CLASSES: Record<string, string> = {
+  structural: 'role-dot-structural',
+  moud: 'role-dot-moud',
+  msrit: 'role-dot-msrit',
+  writer: 'role-dot-writer',
+};
 
 export const HeroSection: React.FC<HeroSectionProps> = ({
   postCount,
@@ -81,10 +95,10 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
 
   const portraitFilterClass =
     hero.portraitFinish === 'monochrome'
-      ? 'grayscale contrast-[1.08]'
+      ? 'finish-monochrome'
       : hero.portraitFinish === 'duotone'
-      ? 'grayscale sepia-[0.22] contrast-[1.06]'
-      : 'saturate-[0.94]';
+      ? 'finish-duotone'
+      : 'finish-natural';
 
   const metrics = hero.metrics.map((m) => {
     const lower = m.label.toLowerCase();
@@ -112,30 +126,30 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
       id="top"
       onPointerMove={handlePointerMove}
       onPointerLeave={handlePointerLeave}
-      className="relative overflow-hidden bg-white text-[#141413]"
+      className="hero-section"
     >
-      {/* Ronaldo-Inspired 50/50 Vertical Split Backdrop + Structural Elevation Pattern */}
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-0">
+      {/* Split Backdrop + Structural Elevation Pattern */}
+      <div aria-hidden="true" className="hero-backdrop">
         <motion.div
           initial={{opacity: 0, x: -24}}
           animate={{opacity: 1, x: 0}}
           transition={{duration: 0.75, ease: [0.16, 1, 0.3, 1]}}
-          className="absolute inset-y-0 left-0 w-1/2 bg-[#EDF0FA]"
+          className="hero-split-left"
         />
-        <div className="absolute inset-y-0 right-0 w-1/2 bg-white" />
-        <div className="absolute inset-y-0 left-1/2 w-[1px] -translate-x-1/2 bg-[#D5DCEE]" />
+        <div className="hero-split-right" />
+        <div className="hero-split-seam" />
 
-        {/* Ambient Vibrant Halo Behind Cutout */}
+        {/* Ambient Halo Behind Cutout */}
         <motion.div
           animate={{opacity: [0.35, 0.55, 0.35], scale: [0.98, 1.04, 0.98]}}
           transition={{duration: 7, repeat: Infinity, ease: 'easeInOut'}}
-          className="absolute top-[18%] left-1/2 h-[320px] w-[320px] -translate-x-1/2 rounded-full bg-gradient-to-tr from-[#6366F1]/20 via-[#EC4899]/15 to-[#F59E0B]/20 blur-3xl sm:h-[420px] sm:w-[420px]"
+          className="hero-ambient-halo"
         />
 
         <svg
           viewBox="0 0 1440 780"
           fill="none"
-          className="absolute inset-0 h-full w-full opacity-[0.26]"
+          className="hero-truss-svg"
           preserveAspectRatio="xMidYMid slice"
         >
           <motion.path
@@ -160,30 +174,30 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
       </div>
 
       {/* Main Content Container */}
-      <div className="relative mx-auto max-w-6xl px-6 pt-5 pb-12 lg:px-8 lg:pt-7 lg:pb-14">
+      <div className="section-container hero-content-wrap">
         {/* Top Utility Row: Subtle Coordinates & Admin-only Hero Controls */}
-        <div className="relative z-30 flex items-center justify-between gap-4">
-          <span className="font-mono-tabular text-[11px] font-medium text-[#57534E]">
+        <div className="hero-utility-row">
+          <span className="font-mono-tabular hero-coordinates">
             {hero.coordinates}
           </span>
 
           {isAdmin && (
-            <div className="flex items-center gap-2">
+            <div className="hero-admin-controls">
               <button
                 type="button"
                 onClick={() => setStudioOpen(true)}
-                className="inline-flex min-h-[34px] items-center gap-1.5 rounded-md border border-[#D5DCEE] bg-white/95 px-3 py-1.5 text-[11px] font-semibold text-[#1E3A5F] backdrop-blur-xs transition-colors hover:border-[#7C3AED] hover:text-[#141413]"
+                className="hero-studio-btn"
               >
-                <Camera className="h-3.5 w-3.5 text-[#7C3AED]" aria-hidden="true" />
+                <Camera className="glyph-14 glyph-violet" aria-hidden="true" />
                 <span>Cutout Studio</span>
               </button>
               {onEditSection && (
                 <button
                   type="button"
                   onClick={onEditSection}
-                  className="inline-flex min-h-[34px] items-center gap-1.5 rounded-md border border-[#C8A25A] bg-[#090D16] px-3 py-1.5 text-[11px] font-semibold text-[#C8A25A] transition-colors hover:bg-[#1E293B]"
+                  className="hero-edit-btn"
                 >
-                  <PenSquare className="h-3.5 w-3.5" aria-hidden="true" />
+                  <PenSquare className="glyph-14" aria-hidden="true" />
                   <span>Edit Hero</span>
                 </button>
               )}
@@ -191,26 +205,18 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
           )}
         </div>
 
-        {/* Centerpiece Hero Stage: Transparent Cutout + Blended Vibrant Greeting Slider Over Image */}
+        {/* Centerpiece Hero Stage */}
         <div
           onMouseEnter={() => setIsPaused(true)}
           onMouseLeave={() => setIsPaused(false)}
-          className="relative mt-2 flex flex-col items-center justify-end"
-          style={{perspective: 1400}}
+          className="hero-stage"
         >
-          {/* Layer 1 (z-10): Transparent Portrait Cutout with Soft Lower Blend */}
           <motion.div
             initial={{opacity: 1, y: 0, scale: 1}}
             style={{rotateX, rotateY}}
-            className="relative z-10 flex w-full max-w-[320px] items-end justify-center sm:max-w-[390px] lg:max-w-[440px]"
+            className="hero-portrait-frame"
           >
-            <div
-              className="w-full"
-              style={{
-                maskImage: 'linear-gradient(to bottom, black 64%, transparent 100%)',
-                WebkitMaskImage: 'linear-gradient(to bottom, black 64%, transparent 100%)',
-              }}
-            >
+            <div className="hero-portrait-mask">
               {activePortraitUrl && (
                 <img
                   src={activePortraitUrl}
@@ -220,35 +226,29 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                   loading="eager"
                   fetchPriority="high"
                   decoding="async"
-                  className={`h-auto w-full select-none object-contain drop-shadow-[0_18px_32px_rgba(29,78,216,0.16)] ${portraitFilterClass}`}
+                  className={`hero-portrait-img ${portraitFilterClass}`}
                 />
               )}
             </div>
           </motion.div>
 
-          {/* Soft Luminous Blending Scrim Across Lower Portrait Seam */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-48 bg-gradient-to-t from-white via-white/85 to-transparent sm:h-56"
-          />
+          <div aria-hidden="true" className="hero-lower-scrim" />
 
-          {/* Layer 2 (z-20): Vibrant Animated Greeting & Role Slider Seamlessly Floating OVER Hero Image */}
-          <div className="relative z-20 -mt-20 flex w-full max-w-4xl flex-col items-center text-center sm:-mt-24 lg:-mt-28">
-            <div className="inline-flex items-center gap-3 rounded-md border border-[#E4DFD4] bg-white/95 px-4 py-1.5 shadow-[0_6px_22px_rgba(15,23,42,0.12)] backdrop-blur-md">
-              <span className="h-[2px] w-6 bg-gradient-to-r from-[#2563EB] to-[#DB2777]" />
-              <span className="text-xs font-extrabold tracking-[0.28em] uppercase bg-gradient-to-r from-[#0F172A] via-[#312E81] to-[#9D174D] bg-clip-text text-transparent sm:text-sm">
+          <div className="hero-headline-stack">
+            <div className="hero-eyebrow-pill">
+              <span className="eyebrow-bar-left" />
+              <span className="hero-eyebrow-text">
                 {hero.greetingEyebrow}
               </span>
-              <span className="h-[2px] w-6 bg-gradient-to-r from-[#DB2777] to-[#D97706]" />
+              <span className="eyebrow-bar-right" />
             </div>
 
-            <h1 className="mt-2 font-serif-display text-4xl font-bold tracking-tight sm:text-6xl lg:text-[4.5rem] lg:leading-[1.02] bg-gradient-to-r from-[#0F172A] via-[#312E81] to-[#9A3412] bg-clip-text text-transparent drop-shadow-[0_2px_18px_rgba(255,255,255,0.9)]">
+            <h1 className="hero-display-name">
               {hero.displayName}
             </h1>
 
-            {/* Animated Sliding Vibrant Role Showcase */}
             {activeRole && (
-              <div className="mt-3 flex min-h-[4.6rem] w-full flex-col items-center justify-center sm:min-h-[5.25rem]">
+              <div className="hero-role-stage">
                 <AnimatePresence mode="wait">
                   <motion.div
                     key={activeRole.id}
@@ -256,14 +256,16 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                     animate={{opacity: 1, y: 0, scale: 1}}
                     exit={{opacity: 0, y: -18, scale: 0.96}}
                     transition={{duration: 0.45, ease: [0.16, 1, 0.3, 1]}}
-                    className="flex flex-col items-center"
+                    className="hero-role-inner"
                   >
                     <p
-                      className={`font-serif-display text-2xl font-bold tracking-tight bg-gradient-to-r ${activeRole.gradientClass} bg-clip-text text-transparent sm:text-4xl`}
+                      className={`hero-role-title ${
+                        ROLE_TONE_CLASSES[activeRole.id] || `bg-gradient-to-r ${activeRole.gradientClass}`
+                      }`}
                     >
                       {activeRole.title}
                     </p>
-                    <p className="mt-1.5 text-xs font-medium text-[#475569] sm:text-sm">
+                    <p className="hero-role-subtitle">
                       {activeRole.subtitle}
                     </p>
                   </motion.div>
@@ -271,15 +273,15 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
               </div>
             )}
 
-            {/* Interactive Slide Progress Indicators */}
             {roleSlides.length > 1 && (
               <div
                 role="tablist"
                 aria-label="Hero identity slider"
-                className="mt-3 flex items-center justify-center gap-2"
+                className="hero-slider-dots"
               >
                 {roleSlides.map((slide, idx) => {
                   const active = idx === safeSlideIdx;
+                  const activeDotClass = ROLE_DOT_CLASSES[slide.id] || slide.accentBarClass;
                   return (
                     <button
                       key={slide.id}
@@ -288,11 +290,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                       aria-selected={active}
                       aria-label={slide.title}
                       onClick={() => setActiveRoleIdx(idx)}
-                      className={`h-1.5 rounded-full transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7C3AED] ${
-                        active
-                          ? `w-9 ${slide.accentBarClass}`
-                          : 'w-3 bg-[#CBD5E1] hover:bg-[#94A3B8]'
-                      }`}
+                      className={`hero-slider-dot ${active ? `is-active ${activeDotClass}` : ''}`}
                     />
                   );
                 })}
@@ -301,27 +299,27 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
           </div>
         </div>
 
-        {/* Supporting Editorial Intro + Single Download CV Action */}
+        {/* Supporting Editorial Intro + Actions */}
         <motion.div
           initial={{opacity: 0, y: 16}}
           animate={{opacity: 1, y: 0}}
           transition={{duration: 0.5, delay: 0.22, ease: [0.16, 1, 0.3, 1]}}
-          className="relative z-20 mt-8 flex flex-col items-center justify-between gap-6 border-t border-[#E4DFD4] pt-7 md:flex-row"
+          className="hero-intro-band"
         >
-          <p className="max-w-xl text-justify text-[15px] leading-[1.72] text-[#3F3F46]">
+          <p className="hero-summary-bio">
             {hero.summaryBio}
           </p>
 
-          <div className="flex flex-wrap items-center justify-center gap-3 shrink-0">
+          <div className="hero-cta-group">
             {brand.cvDownloadUrl && (
               <a
                 href={brand.cvDownloadUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex min-h-[44px] items-center gap-2 rounded-md bg-gradient-to-r from-[#1E3A8A] via-[#6D28D9] to-[#BE185D] px-6 py-2.5 text-xs font-semibold tracking-wide text-white whitespace-nowrap shadow-sm transition-transform duration-150 hover:opacity-95 active:scale-[0.97]"
+                className="hero-cta-gradient"
               >
                 <span>{hero.ctaLabel || brand.cvButtonLabel}</span>
-                <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                <ArrowUpRight className="glyph-14" aria-hidden="true" />
               </a>
             )}
 
@@ -346,19 +344,19 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                       }
                     }
                   }}
-                  className="inline-flex min-h-[44px] items-center gap-2 rounded-md border border-[#D6CEBE] bg-white px-5 py-2.5 text-xs font-semibold tracking-wide text-[#090D16] whitespace-nowrap shadow-xs transition-colors duration-150 hover:border-[#090D16] hover:bg-[#FBF9F5] active:scale-[0.97]"
+                  className="hero-cta-secondary"
                 >
                   <span>{aboutMeLabel}</span>
-                  <ArrowUpRight className="h-3.5 w-3.5 text-[#9A6B2F]" aria-hidden="true" />
+                  <ArrowUpRight className="glyph-14 glyph-bronze" aria-hidden="true" />
                 </a>
               );
             })()}
           </div>
         </motion.div>
 
-        {/* Bottom Strip: Count-Up Metrics + Ronaldo Centered Diamond Scroll Cue */}
-        <div className="relative z-20 mt-8 flex flex-col items-center gap-8 border-t border-[#E4DFD4]/85 pt-7 md:flex-row md:justify-between">
-          <div className="grid w-full grid-cols-2 gap-6 sm:grid-cols-4 md:flex-1">
+        {/* Bottom Strip: Count-Up Metrics + Scroll Cue */}
+        <div className="hero-metrics-band">
+          <div className="hero-metrics-grid">
             {metrics.map((metric, idx) => (
               <motion.div
                 key={`${metric.label}-${idx}`}
@@ -366,12 +364,12 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                 whileInView={{opacity: 1, y: 0}}
                 viewport={{once: true, amount: 'some'}}
                 transition={{duration: 0.4, delay: idx * 0.06}}
-                className="flex flex-col text-center md:text-left"
+                className="hero-metric-card"
               >
-                <span className="font-mono-tabular text-2xl font-semibold text-[#141413] sm:text-3xl">
+                <span className="font-mono-tabular hero-metric-value">
                   <AnimatedCounter value={metric.value} />
                 </span>
-                <span className="mt-0.5 text-xs font-medium text-[#57534E]">{metric.label}</span>
+                <span className="hero-metric-label">{metric.label}</span>
               </motion.div>
             ))}
           </div>
@@ -379,18 +377,15 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
           <a
             href="#about"
             aria-label="Scroll to About section"
-            className="group relative flex h-12 w-12 shrink-0 items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#090D16]"
+            className="hero-scroll-cue"
           >
-            <span
-              aria-hidden="true"
-              className="absolute inset-1.5 rotate-45 border border-[#C7CFE6] bg-[#EDF0FA] transition-transform duration-300 group-hover:rotate-[135deg] group-hover:border-[#7C3AED]"
-            />
+            <span aria-hidden="true" className="hero-scroll-diamond" />
             <motion.span
               animate={{y: [0, 3, 0]}}
               transition={{duration: 1.5, repeat: Infinity, ease: 'easeInOut'}}
-              className="relative z-10"
+              className="hero-scroll-arrow"
             >
-              <ArrowDown className="h-4 w-4 text-[#1E3A5F]" aria-hidden="true" />
+              <ArrowDown className="glyph-sm glyph-navy" aria-hidden="true" />
             </motion.span>
           </a>
         </div>
@@ -398,12 +393,12 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
 
       {/* Architectural Marquee Ribbon */}
       {hero.marqueeItems.length > 0 && (
-        <div className="relative z-20 overflow-hidden border-t border-[#E4DFD4] bg-[#090D16] py-3">
-          <div className="animate-editorial-marquee text-xs font-medium tracking-[0.16em] text-[#CBD5E1] uppercase">
+        <div className="hero-marquee-ribbon">
+          <div className="animate-editorial-marquee hero-marquee-track">
             {[...hero.marqueeItems, ...hero.marqueeItems].map((item, i) => (
-              <span key={i} className="inline-flex items-center whitespace-nowrap">
-                <span className="px-6">{item}</span>
-                <span aria-hidden="true" className="text-[#C8A25A]">
+              <span key={i} className="hero-marquee-item">
+                <span className="hero-marquee-text">{item}</span>
+                <span aria-hidden="true" className="hero-marquee-sep">
                   ·
                 </span>
               </span>

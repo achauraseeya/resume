@@ -11,7 +11,7 @@ import {
   PenSquare,
   Phone,
   Send,
-} from 'lucide-react';
+} from './Icons';
 import {useSiteContent} from '../context/SiteContentContext';
 import {
   hasLiveBloggerContactWidget,
@@ -37,7 +37,7 @@ const ColleaguePortrait: React.FC<{
 
   if (size === 'thumb') {
     return (
-      <div className="relative h-11 w-11 shrink-0 overflow-hidden rounded-full border border-[#D6CEBE] bg-[#F3EFE6]">
+      <div className="colleague-thumb-wrap">
         {showImage ? (
           <img
             src={resolvedSrc}
@@ -48,10 +48,10 @@ const ColleaguePortrait: React.FC<{
             decoding="async"
             referrerPolicy="no-referrer"
             onError={() => setImgFailed(true)}
-            className="h-full w-full object-cover object-top"
+            className="colleague-portrait-img"
           />
         ) : (
-          <div className="flex h-full w-full items-center justify-center bg-[#090D16] font-mono-tabular text-xs font-semibold text-[#C8A25A]">
+          <div className="font-mono-tabular colleague-thumb-fallback">
             {item.initials}
           </div>
         )}
@@ -60,8 +60,8 @@ const ColleaguePortrait: React.FC<{
   }
 
   return (
-    <div className="group relative mx-auto w-44 shrink-0 overflow-hidden rounded-lg border border-[#D6CEBE] bg-[#090D16] sm:w-52 md:mx-0 md:w-full">
-      <div className="aspect-[4/5] w-full overflow-hidden">
+    <div className="colleague-portrait-card">
+      <div className="colleague-portrait-frame">
         {showImage ? (
           <img
             src={resolvedSrc}
@@ -72,17 +72,17 @@ const ColleaguePortrait: React.FC<{
             decoding="async"
             referrerPolicy="no-referrer"
             onError={() => setImgFailed(true)}
-            className="h-full w-full object-cover object-top"
+            className="colleague-portrait-img"
           />
         ) : (
-          <div className="flex h-full w-full flex-col items-center justify-center bg-gradient-to-br from-[#0F172A] via-[#1E293B] to-[#090D16] p-6 text-center">
-            <div className="flex h-16 w-16 items-center justify-center rounded-full border border-[#C8A25A]/45 bg-[#090D16]/70 font-serif-display text-2xl font-semibold text-[#C8A25A]">
+          <div className="colleague-portrait-fallback">
+            <div className="colleague-initials-ring">
               {item.initials}
             </div>
-            <p className="mt-3 font-serif-display text-lg font-semibold text-[#F8F6F0]">
+            <p className="colleague-fallback-name">
               {item.name}
             </p>
-            <p className="mt-0.5 text-[11px] text-[#94A3B8]">{item.role}</p>
+            <p className="colleague-fallback-role">{item.role}</p>
           </div>
         )}
       </div>
@@ -100,14 +100,14 @@ const ColleaguePortrait: React.FC<{
                 onUpload(file);
               }
             }}
-            className="hidden"
+            hidden
           />
           <button
             type="button"
             onClick={() => inputRef.current?.click()}
-            className="absolute right-2.5 bottom-2.5 inline-flex items-center gap-1 rounded border border-white/25 bg-[#090D16]/85 px-2.5 py-1 text-[10px] font-semibold text-[#F8F6F0] backdrop-blur-xs transition-opacity hover:border-[#C8A25A]"
+            className="colleague-upload-btn"
           >
-            <Camera className="h-3 w-3 text-[#C8A25A]" aria-hidden="true" />
+            <Camera className="glyph-xs glyph-gold" aria-hidden="true" />
             <span>Update Photo</span>
           </button>
         </>
@@ -218,63 +218,63 @@ export const EndorsementsAndContact: React.FC<EndorsementsAndContactProps> = ({
 
   return (
     <>
-      {/* Peer Endorsements with Colleague Portrait Aside Quote Text */}
-      <section className="border-b border-[#E4DFD4] bg-white py-16 lg:py-24">
-        <div className="mx-auto max-w-6xl px-6 lg:px-8">
-          <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
+      {/* Peer Endorsements */}
+      <section className="endorsements-section">
+        <div className="section-container">
+          <div className="endorsements-header">
             <motion.div
               initial={{opacity: 0, y: 16}}
               whileInView={{opacity: 1, y: 0}}
               viewport={{once: true, amount: 'some'}}
               transition={{duration: 0.45, ease: [0.16, 1, 0.3, 1]}}
             >
-              <div className="flex items-center gap-3">
-                <p className="text-xs font-semibold tracking-[0.14em] text-[#9A6B2F] uppercase">
+              <div className="writing-eyebrow-row">
+                <p className="section-eyebrow">
                   {endorsementsSection.eyebrow}
                 </p>
                 {isAdmin && onEditColleagues && (
                   <button
                     type="button"
                     onClick={onEditColleagues}
-                    className="inline-flex items-center gap-1.5 rounded border border-[#C8A25A] bg-[#090D16] px-2.5 py-0.5 text-[11px] font-semibold text-[#C8A25A] transition-colors hover:bg-[#1E293B]"
+                    className="admin-edit-pill"
                   >
-                    <PenSquare className="h-3 w-3" aria-hidden="true" />
+                    <PenSquare className="glyph-xs" aria-hidden="true" />
                     <span>Edit Peers</span>
                   </button>
                 )}
               </div>
-              <h2 className="mt-3 font-serif-display text-3xl font-semibold tracking-tight text-[#141413] sm:text-4xl">
+              <h2 className="section-heading">
                 {endorsementsSection.heading}
               </h2>
             </motion.div>
 
             {endorsements.length > 1 && (
-              <div className="flex items-center gap-2 shrink-0">
+              <div className="endorsements-controls">
                 <button
                   type="button"
                   onClick={() =>
                     setActiveQuote((prev) => (prev - 1 + endorsements.length) % endorsements.length)
                   }
                   aria-label="Previous endorsement"
-                  className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-[#D6CEBE] bg-[#FBF9F5] text-[#141413] transition-colors hover:border-[#0B1220]"
+                  className="endorsement-arrow-btn"
                 >
-                  <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+                  <ChevronLeft className="glyph-sm" aria-hidden="true" />
                 </button>
                 <button
                   type="button"
                   onClick={() => setActiveQuote((prev) => (prev + 1) % endorsements.length)}
                   aria-label="Next endorsement"
-                  className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-[#D6CEBE] bg-[#FBF9F5] text-[#141413] transition-colors hover:border-[#0B1220]"
+                  className="endorsement-arrow-btn"
                 >
-                  <ChevronRight className="h-4 w-4" aria-hidden="true" />
+                  <ChevronRight className="glyph-sm" aria-hidden="true" />
                 </button>
               </div>
             )}
           </div>
 
-          {/* Animated Spotlight: Colleague Photo Aside Text */}
+          {/* Animated Spotlight */}
           {featured && (
-            <div className="mt-10 rounded-lg border border-[#E4DFD4] bg-[#FBF9F5] p-6 sm:p-10">
+            <div className="endorsement-spotlight">
               <AnimatePresence mode="wait">
                 <motion.div
                   key={featured.id}
@@ -282,10 +282,9 @@ export const EndorsementsAndContact: React.FC<EndorsementsAndContactProps> = ({
                   animate={{opacity: 1, y: 0}}
                   exit={{opacity: 0, y: -8}}
                   transition={{duration: 0.3, ease: [0.16, 1, 0.3, 1]}}
-                  className="grid grid-cols-1 items-center gap-8 md:grid-cols-12"
+                  className="endorsement-spotlight-grid"
                 >
-                  {/* Colleague Photo Aside Text */}
-                  <div className="md:col-span-4 lg:col-span-3">
+                  <div className="endorsement-photo-col">
                     <ColleaguePortrait
                       item={featured}
                       size="large"
@@ -295,14 +294,13 @@ export const EndorsementsAndContact: React.FC<EndorsementsAndContactProps> = ({
                     />
                   </div>
 
-                  {/* Colleague Quote & Attribution */}
-                  <blockquote className="md:col-span-8 lg:col-span-9">
-                    <p className="text-justify font-serif-display text-2xl leading-[1.45] italic text-[#141413] sm:text-3xl">
+                  <blockquote className="endorsement-quote-col">
+                    <p className="endorsement-quote-text">
                       “{featured.quote}”
                     </p>
-                    <footer className="mt-6 border-t border-[#E4DFD4] pt-4">
-                      <p className="text-base font-semibold text-[#141413]">{featured.name}</p>
-                      <p className="text-xs font-medium text-[#9A6B2F]">{featured.role}</p>
+                    <footer className="endorsement-attribution">
+                      <p className="endorsement-author">{featured.name}</p>
+                      <p className="endorsement-author-role">{featured.role}</p>
                     </footer>
                   </blockquote>
                 </motion.div>
@@ -310,9 +308,9 @@ export const EndorsementsAndContact: React.FC<EndorsementsAndContactProps> = ({
             </div>
           )}
 
-          {/* Selectable Peer Switcher Cards with Portrait Thumbnails */}
+          {/* Selectable Peer Switcher Cards */}
           {endorsements.length > 0 && (
-            <div className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-3">
+            <div className="endorsement-switcher-grid">
               {endorsements.map((item, idx) => {
                 const active = idx === safeQuoteIdx;
                 return (
@@ -320,16 +318,12 @@ export const EndorsementsAndContact: React.FC<EndorsementsAndContactProps> = ({
                     key={item.id}
                     type="button"
                     onClick={() => setActiveQuote(idx)}
-                    className={`flex items-center gap-3.5 rounded-lg border p-4 text-left transition-colors ${
-                      active
-                        ? 'border-[#090D16] bg-[#090D16] text-[#F8F6F0]'
-                        : 'border-[#E4DFD4] bg-white text-[#141413] hover:border-[#C8A25A]'
-                    }`}
+                    className={`endorsement-switch-btn ${active ? 'is-active' : ''}`}
                   >
                     <ColleaguePortrait item={item} size="thumb" />
                     <div>
-                      <p className="text-sm font-semibold">{item.name}</p>
-                      <p className={`text-xs ${active ? 'text-[#CBD5E1]' : 'text-[#57534E]'}`}>
+                      <p className="endorsement-switch-name">{item.name}</p>
+                      <p className="endorsement-switch-role">
                         {item.role}
                       </p>
                     </div>
@@ -341,51 +335,48 @@ export const EndorsementsAndContact: React.FC<EndorsementsAndContactProps> = ({
         </div>
       </section>
 
-      {/* Obsidian Correspondence Section */}
-      <section
-        id="contact"
-        className="border-b border-white/10 bg-[#090D16] py-16 text-[#F8F6F0] lg:py-24"
-      >
-        <div className="mx-auto max-w-6xl px-6 lg:px-8">
-          <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-16">
+      {/* Correspondence Section */}
+      <section id="contact" className="contact-section">
+        <div className="section-container">
+          <div className="contact-grid">
             <motion.div
               initial={{opacity: 0, y: 16}}
               whileInView={{opacity: 1, y: 0}}
               viewport={{once: true, amount: 'some'}}
               transition={{duration: 0.45, ease: [0.16, 1, 0.3, 1]}}
-              className="lg:col-span-5"
+              className="contact-info-col"
             >
-              <div className="flex items-center justify-between gap-3">
-                <p className="text-xs font-semibold tracking-[0.14em] text-[#C8A25A] uppercase">
+              <div className="section-header-bar">
+                <p className="section-eyebrow section-eyebrow-dark">
                   {contact.eyebrow}
                 </p>
                 {isAdmin && onEditContact && (
                   <button
                     type="button"
                     onClick={onEditContact}
-                    className="inline-flex items-center gap-1.5 rounded border border-[#C8A25A]/60 bg-[#C8A25A]/10 px-2.5 py-1 text-[11px] font-semibold text-[#C8A25A] transition-colors hover:bg-[#C8A25A]/20"
+                    className="admin-edit-pill admin-edit-pill-dark"
                   >
-                    <PenSquare className="h-3 w-3" aria-hidden="true" />
+                    <PenSquare className="glyph-xs" aria-hidden="true" />
                     <span>Edit Contact</span>
                   </button>
                 )}
               </div>
-              <h2 className="mt-3 font-serif-display text-3xl font-semibold tracking-tight text-[#F8F6F0] sm:text-4xl">
+              <h2 className="section-heading section-heading-light">
                 {contact.heading}
               </h2>
-              <p className="mt-4 text-justify text-[15.5px] leading-[1.72] text-[#CBD5E1]">
+              <p className="contact-desc">
                 {contact.description}
               </p>
 
-              <div className="mt-8 space-y-5 border-t border-white/12 pt-7">
-                <div className="flex items-start justify-between gap-4">
-                  <div className="flex items-start gap-3">
-                    <Mail className="mt-0.5 h-4 w-4 shrink-0 text-[#C8A25A]" aria-hidden="true" />
+              <div className="contact-channels">
+                <div className="contact-channel-split">
+                  <div className="contact-channel-row">
+                    <Mail className="glyph-sm glyph-gold" aria-hidden="true" />
                     <div>
-                      <p className="text-xs font-medium text-[#94A3B8]">Primary Email</p>
+                      <p className="contact-channel-label">Primary Email</p>
                       <a
                         href={`mailto:${contact.primaryEmail}`}
-                        className="text-sm font-semibold text-[#F8F6F0] hover:text-[#C8A25A]"
+                        className="contact-channel-val"
                       >
                         {contact.primaryEmail}
                       </a>
@@ -394,30 +385,30 @@ export const EndorsementsAndContact: React.FC<EndorsementsAndContactProps> = ({
                   <button
                     type="button"
                     onClick={() => handleCopy('primaryEmail', contact.primaryEmail)}
-                    className="inline-flex min-h-[36px] items-center gap-1 rounded border border-white/15 bg-white/5 px-2.5 py-1 text-xs font-medium text-[#E2E8F0] hover:border-[#C8A25A]"
+                    className="contact-copy-btn"
                   >
                     {copiedField === 'primaryEmail' ? (
                       <>
-                        <Check className="h-3 w-3 text-[#C8A25A]" aria-hidden="true" />
+                        <Check className="glyph-xs glyph-gold" aria-hidden="true" />
                         <span>Copied</span>
                       </>
                     ) : (
                       <>
-                        <Copy className="h-3 w-3" aria-hidden="true" />
+                        <Copy className="glyph-xs" aria-hidden="true" />
                         <span>Copy</span>
                       </>
                     )}
                   </button>
                 </div>
 
-                <div className="flex items-start justify-between gap-4">
-                  <div className="flex items-start gap-3">
-                    <Mail className="mt-0.5 h-4 w-4 shrink-0 text-[#C8A25A]" aria-hidden="true" />
+                <div className="contact-channel-split">
+                  <div className="contact-channel-row">
+                    <Mail className="glyph-sm glyph-gold" aria-hidden="true" />
                     <div>
-                      <p className="text-xs font-medium text-[#94A3B8]">Official Government Email</p>
+                      <p className="contact-channel-label">Official Government Email</p>
                       <a
                         href={`mailto:${contact.governmentEmail}`}
-                        className="text-sm font-semibold text-[#F8F6F0] hover:text-[#C8A25A]"
+                        className="contact-channel-val"
                       >
                         {contact.governmentEmail}
                       </a>
@@ -426,40 +417,40 @@ export const EndorsementsAndContact: React.FC<EndorsementsAndContactProps> = ({
                   <button
                     type="button"
                     onClick={() => handleCopy('govEmail', contact.governmentEmail)}
-                    className="inline-flex min-h-[36px] items-center gap-1 rounded border border-white/15 bg-white/5 px-2.5 py-1 text-xs font-medium text-[#E2E8F0] hover:border-[#C8A25A]"
+                    className="contact-copy-btn"
                   >
                     {copiedField === 'govEmail' ? (
                       <>
-                        <Check className="h-3 w-3 text-[#C8A25A]" aria-hidden="true" />
+                        <Check className="glyph-xs glyph-gold" aria-hidden="true" />
                         <span>Copied</span>
                       </>
                     ) : (
                       <>
-                        <Copy className="h-3 w-3" aria-hidden="true" />
+                        <Copy className="glyph-xs" aria-hidden="true" />
                         <span>Copy</span>
                       </>
                     )}
                   </button>
                 </div>
 
-                <div className="flex items-start gap-3">
-                  <Phone className="mt-0.5 h-4 w-4 shrink-0 text-[#C8A25A]" aria-hidden="true" />
+                <div className="contact-channel-row">
+                  <Phone className="glyph-sm glyph-gold" aria-hidden="true" />
                   <div>
-                    <p className="text-xs font-medium text-[#94A3B8]">Phone</p>
+                    <p className="contact-channel-label">Phone</p>
                     <a
                       href={contact.phoneHref || `tel:${contact.phone.replace(/[^+\d]/g, '')}`}
-                      className="font-mono-tabular text-sm font-semibold text-[#F8F6F0] hover:text-[#C8A25A]"
+                      className="font-mono-tabular contact-channel-val"
                     >
                       {contact.phone}
                     </a>
                   </div>
                 </div>
 
-                <div className="flex items-start gap-3">
-                  <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#C8A25A]" aria-hidden="true" />
+                <div className="contact-channel-row">
+                  <MapPin className="glyph-sm glyph-gold" aria-hidden="true" />
                   <div>
-                    <p className="text-xs font-medium text-[#94A3B8]">Location</p>
-                    <p className="text-sm font-semibold text-[#F8F6F0]">{contact.address}</p>
+                    <p className="contact-channel-label">Location</p>
+                    <p className="contact-channel-val">{contact.address}</p>
                   </div>
                 </div>
               </div>
@@ -470,18 +461,18 @@ export const EndorsementsAndContact: React.FC<EndorsementsAndContactProps> = ({
               whileInView={{opacity: 1, y: 0}}
               viewport={{once: true, amount: 'some'}}
               transition={{duration: 0.45, delay: 0.1, ease: [0.16, 1, 0.3, 1]}}
-              className="lg:col-span-7"
+              className="contact-form-col"
             >
-              <div className="rounded-lg border border-[#E4DFD4] bg-white p-6 text-[#141413] sm:p-8">
+              <div className="contact-form-card">
                 {submitted ? (
-                  <div className="py-6">
-                    <p className="text-xs font-semibold tracking-[0.14em] text-[#9A6B2F] uppercase">
+                  <div className="contact-sent-box">
+                    <p className="section-eyebrow">
                       {deliveryMode === 'blogger' ? 'Message Sent' : 'Message Ready'}
                     </p>
-                    <h3 className="mt-2 font-serif-display text-2xl font-semibold text-[#141413]">
+                    <h3 className="contact-sent-heading">
                       Thank you, {name}.
                     </h3>
-                    <p className="mt-3 text-justify text-sm leading-[1.7] text-[#57534E]">
+                    <p className="contact-sent-copy">
                       {deliveryMode === 'blogger' ? (
                         <>
                           {deliveryNotice || 'Your message has been sent.'} Your note has been
@@ -490,20 +481,17 @@ export const EndorsementsAndContact: React.FC<EndorsementsAndContactProps> = ({
                       ) : (
                         <>
                           Your correspondence has been prepared for{' '}
-                          <span className="font-semibold text-[#141413]">
+                          <span className="writing-domain-strong">
                             {contact.primaryEmail}
                           </span>
                           . Dispatch it via your email client below or compose another message.
                         </>
                       )}
                     </p>
-                    <div className="mt-6 flex flex-wrap items-center gap-3">
+                    <div className="contact-sent-actions">
                       {deliveryMode !== 'blogger' && (
-                        <a
-                          href={mailtoHref}
-                          className="inline-flex min-h-[42px] items-center gap-2 rounded-md bg-[#0B1220] px-5 py-2.5 text-sm font-semibold text-[#F8F6F0] hover:bg-[#1E3A5F]"
-                        >
-                          <Mail className="h-4 w-4" aria-hidden="true" />
+                        <a href={mailtoHref} className="contact-submit-btn">
+                          <Mail className="glyph-sm" aria-hidden="true" />
                           <span>Open in Email App</span>
                         </a>
                       )}
@@ -517,20 +505,17 @@ export const EndorsementsAndContact: React.FC<EndorsementsAndContactProps> = ({
                           setSubject('');
                           setMessage('');
                         }}
-                        className="inline-flex min-h-[42px] items-center rounded-md border border-[#D6CEBE] bg-[#FBF9F5] px-4 py-2.5 text-sm font-medium text-[#141413] hover:border-[#0B1220]"
+                        className="btn-paper-outline"
                       >
                         Write Another Note
                       </button>
                     </div>
                   </div>
                 ) : (
-                  <form onSubmit={handleSubmit} noValidate className="space-y-5">
-                    <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+                  <form onSubmit={handleSubmit} noValidate className="contact-form">
+                    <div className="contact-form-row">
                       <div>
-                        <label
-                          htmlFor="contact-name"
-                          className="block text-xs font-semibold text-[#292524]"
-                        >
+                        <label htmlFor="contact-name" className="contact-field-label">
                           Full Name
                         </label>
                         <input
@@ -540,15 +525,12 @@ export const EndorsementsAndContact: React.FC<EndorsementsAndContactProps> = ({
                           onChange={(e) => setName(e.target.value)}
                           placeholder="Your name"
                           required
-                          className="mt-1.5 min-h-[42px] w-full rounded-md border border-[#D6CEBE] bg-[#FBF9F5] px-3.5 py-2 text-sm text-[#141413] placeholder-[#A8A29E] focus:border-[#0B1220] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0B1220]/15"
+                          className="contact-input"
                         />
                       </div>
 
                       <div>
-                        <label
-                          htmlFor="contact-email"
-                          className="block text-xs font-semibold text-[#292524]"
-                        >
+                        <label htmlFor="contact-email" className="contact-field-label">
                           Email Address
                         </label>
                         <input
@@ -558,16 +540,13 @@ export const EndorsementsAndContact: React.FC<EndorsementsAndContactProps> = ({
                           onChange={(e) => setEmail(e.target.value)}
                           placeholder="you@example.com"
                           required
-                          className="mt-1.5 min-h-[42px] w-full rounded-md border border-[#D6CEBE] bg-[#FBF9F5] px-3.5 py-2 text-sm text-[#141413] placeholder-[#A8A29E] focus:border-[#0B1220] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0B1220]/15"
+                          className="contact-input"
                         />
                       </div>
                     </div>
 
                     <div>
-                      <label
-                        htmlFor="contact-subject"
-                        className="block text-xs font-semibold text-[#292524]"
-                      >
+                      <label htmlFor="contact-subject" className="contact-field-label">
                         Subject
                       </label>
                       <input
@@ -575,16 +554,13 @@ export const EndorsementsAndContact: React.FC<EndorsementsAndContactProps> = ({
                         type="text"
                         value={subject}
                         onChange={(e) => setSubject(e.target.value)}
-                          placeholder="Engineering consultation, article feedback, or collaboration"
-                        className="mt-1.5 min-h-[42px] w-full rounded-md border border-[#D6CEBE] bg-[#FBF9F5] px-3.5 py-2 text-sm text-[#141413] placeholder-[#A8A29E] focus:border-[#0B1220] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0B1220]/15"
+                        placeholder="Engineering consultation, article feedback, or collaboration"
+                        className="contact-input"
                       />
                     </div>
 
                     <div>
-                      <label
-                        htmlFor="contact-message"
-                        className="block text-xs font-semibold text-[#292524]"
-                      >
+                      <label htmlFor="contact-message" className="contact-field-label">
                         Message
                       </label>
                       <textarea
@@ -594,30 +570,27 @@ export const EndorsementsAndContact: React.FC<EndorsementsAndContactProps> = ({
                         onChange={(e) => setMessage(e.target.value)}
                         placeholder="Write your message here..."
                         required
-                        className="mt-1.5 w-full rounded-md border border-[#D6CEBE] bg-[#FBF9F5] px-3.5 py-2.5 text-sm text-[#141413] placeholder-[#A8A29E] focus:border-[#0B1220] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0B1220]/15"
+                        className="contact-textarea"
                       />
                     </div>
 
                     {errorMsg && (
-                      <p role="alert" className="text-xs font-medium text-[#B91C1C]">
+                      <p role="alert" className="contact-error">
                         {errorMsg}
                       </p>
                     )}
 
-                    <div className="flex flex-wrap items-center justify-between gap-4 pt-1">
+                    <div className="contact-submit-row">
                       <button
                         type="submit"
                         disabled={sending}
-                        className="inline-flex min-h-[44px] items-center gap-2 rounded-md bg-[#0B1220] px-5 py-2.5 text-sm font-semibold text-[#F8F6F0] transition-colors hover:bg-[#1E3A5F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B1220] focus-visible:ring-offset-2 disabled:opacity-60"
+                        className="contact-submit-btn"
                       >
-                        <Send className="h-4 w-4" aria-hidden="true" />
+                        <Send className="glyph-sm" aria-hidden="true" />
                         <span>{sending ? 'Sending...' : 'Send Message'}</span>
                       </button>
 
-                      <a
-                        href={mailtoHref}
-                        className="text-xs font-medium text-[#57534E] underline underline-offset-4 hover:text-[#141413]"
-                      >
+                      <a href={mailtoHref} className="contact-direct-link">
                         Or email directly
                       </a>
                     </div>

@@ -1,5 +1,5 @@
 import React from 'react';
-import {Lock, PenSquare} from 'lucide-react';
+import {Lock, PenSquare} from './Icons';
 import {useSiteContent} from '../context/SiteContentContext';
 
 interface FooterProps {
@@ -11,25 +11,25 @@ export const Footer: React.FC<FooterProps> = ({onOpenAdmin}) => {
   const {brand, contact} = content;
 
   return (
-    <footer className="bg-[#090D16] py-10 text-[#CBD5E1]">
-      <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-6 px-6 sm:flex-row sm:items-center lg:px-8">
+    <footer className="site-footer">
+      <div className="section-container footer-inner">
         <div>
-          <p className="font-serif-display text-lg font-semibold text-[#F8F6F0]">
+          <p className="footer-brand">
             {brand.fullName}
           </p>
-          <p className="mt-1 text-xs text-[#94A3B8]">
+          <p className="footer-copyright">
             © {new Date().getFullYear()} {brand.copyrightName} · {brand.footerLocation}
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-6 text-xs font-medium text-[#CBD5E1]">
+        <div className="footer-links">
           {contact.socials.map((social) => (
             <a
               key={social.id || social.label}
               href={social.href}
               target="_blank"
               rel="noopener noreferrer"
-              className="whitespace-nowrap transition-colors hover:text-[#C8A25A] hover:underline hover:underline-offset-4"
+              className="footer-social-link"
             >
               {social.label}
             </a>
@@ -38,16 +38,16 @@ export const Footer: React.FC<FooterProps> = ({onOpenAdmin}) => {
           <button
             type="button"
             onClick={onOpenAdmin}
-            className="inline-flex items-center gap-1.5 rounded border border-white/15 bg-white/5 px-2.5 py-1 text-[11px] font-medium text-[#94A3B8] transition-colors hover:border-[#C8A25A] hover:text-[#C8A25A]"
+            className="footer-admin-btn"
           >
             {isAdmin ? (
               <>
-                <PenSquare className="h-3 w-3 text-[#C8A25A]" aria-hidden="true" />
-                <span className="text-[#C8A25A]">Open Editor</span>
+                <PenSquare className="glyph-xs glyph-gold" aria-hidden="true" />
+                <span className="glyph-gold">Open Editor</span>
               </>
             ) : (
               <>
-                <Lock className="h-3 w-3" aria-hidden="true" />
+                <Lock className="glyph-xs" aria-hidden="true" />
                 <span>Admin</span>
               </>
             )}

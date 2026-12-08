@@ -509,7 +509,7 @@
     height: 320px;
     transform: translateX(-50%);
     border-radius: 9999px;
-    background-image: linear-gradient(to top right, rgba(99, 102, 241, 0.2), rgba(236, 72, 153, 0.15), rgba(245, 158, 11, 0.2));
+    background-color: rgba(30, 58, 95, 0.08);
     filter: blur(64px);
   }
   @media (min-width: 640px) {
@@ -631,7 +631,6 @@
   .hero-portrait-mask {
     width: 100%;
     mask-image: linear-gradient(to bottom, black 64%, transparent 100%);
-    -webkit-mask-image: linear-gradient(to bottom, black 64%, transparent 100%);
   }
 
   .hero-portrait-img {
@@ -703,13 +702,13 @@
   .eyebrow-bar-left {
     height: 2px;
     width: 1.5rem;
-    background-image: linear-gradient(to right, #2563EB, #DB2777);
+    background-color: var(--accent-navy);
   }
 
   .eyebrow-bar-right {
     height: 2px;
     width: 1.5rem;
-    background-image: linear-gradient(to right, #DB2777, #D97706);
+    background-color: var(--accent-bronze);
   }
 
   .hero-eyebrow-text {
@@ -717,10 +716,7 @@
     font-weight: 800;
     letter-spacing: 0.28em;
     text-transform: uppercase;
-    background-image: linear-gradient(to right, #0F172A, #312E81, #9D174D);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
+    color: var(--accent-navy);
   }
   @media (min-width: 640px) {
     .hero-eyebrow-text {
@@ -735,10 +731,7 @@
     line-height: 1.1;
     font-weight: 700;
     letter-spacing: -0.025em;
-    background-image: linear-gradient(to right, #0F172A, #312E81, #9A3412);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
+    color: var(--ink-dark);
     filter: drop-shadow(0 2px 18px rgba(255, 255, 255, 0.9));
   }
   @media (min-width: 640px) {
@@ -780,9 +773,7 @@
     line-height: 1.2;
     font-weight: 700;
     letter-spacing: -0.025em;
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
+    color: var(--accent-navy);
   }
   @media (min-width: 640px) {
     .hero-role-title {
@@ -790,16 +781,16 @@
     }
   }
   .role-tone-structural {
-    background-image: linear-gradient(to right, #1D4ED8, #6D28D9, #DB2777);
+    color: #1E3A5F;
   }
   .role-tone-moud {
-    background-image: linear-gradient(to right, #047857, #0D9488, #2563EB);
+    color: #0F766E;
   }
   .role-tone-msrit {
-    background-image: linear-gradient(to right, #B45309, #E11D48, #7C3AED);
+    color: #9A6B2F;
   }
   .role-tone-writer {
-    background-image: linear-gradient(to right, #4338CA, #9333EA, #D97706);
+    color: #4338CA;
   }
 
   .hero-role-subtitle {
@@ -840,16 +831,16 @@
     width: 2.25rem;
   }
   .role-dot-structural {
-    background-image: linear-gradient(to right, #2563EB, #DB2777);
+    background-color: #1E3A5F;
   }
   .role-dot-moud {
-    background-image: linear-gradient(to right, #059669, #2563EB);
+    background-color: #0F766E;
   }
   .role-dot-msrit {
-    background-image: linear-gradient(to right, #D97706, #E11D48);
+    background-color: #9A6B2F;
   }
   .role-dot-writer {
-    background-image: linear-gradient(to right, #4F46E5, #D97706);
+    background-color: #4338CA;
   }
 
   .hero-intro-band {
@@ -893,18 +884,18 @@
     align-items: center;
     gap: 0.5rem;
     border-radius: 0.375rem;
-    background-image: linear-gradient(to right, #1E3A8A, #6D28D9, #BE185D);
+    background-color: var(--bg-obsidian);
     padding: 0.625rem 1.5rem;
     font-size: 0.75rem;
     font-weight: 600;
     letter-spacing: 0.025em;
-    color: #FFFFFF;
+    color: var(--ink-ivory);
     white-space: nowrap;
     box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
-    transition: opacity 150ms ease, transform 150ms ease;
+    transition: background-color 150ms ease, transform 150ms ease;
   }
   .hero-cta-gradient:hover {
-    opacity: 0.95;
+    background-color: var(--accent-navy);
   }
   .hero-cta-gradient:active {
     transform: scale(0.97);
@@ -2965,7 +2956,7 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    background-image: linear-gradient(to bottom right, #0F172A, #1E293B, #090D16);
+    background-color: var(--bg-slate);
     padding: 1.5rem;
     text-align: center;
   }

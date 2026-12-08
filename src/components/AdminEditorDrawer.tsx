@@ -63,24 +63,24 @@ const TABS: Array<{id: EditorTab; label: string}> = [
 
 const SLIDE_GRADIENTS = [
   {
-    label: 'Royal Blue → Rose',
-    gradientClass: 'from-[#1D4ED8] via-[#6D28D9] to-[#DB2777]',
-    accentBarClass: 'bg-gradient-to-r from-[#2563EB] to-[#DB2777]',
+    label: 'Deep Navy',
+    gradientClass: 'role-tone-structural',
+    accentBarClass: 'role-dot-structural',
   },
   {
-    label: 'Emerald → Sapphire',
-    gradientClass: 'from-[#047857] via-[#0D9488] to-[#2563EB]',
-    accentBarClass: 'bg-gradient-to-r from-[#059669] to-[#2563EB]',
+    label: 'Forest Teal',
+    gradientClass: 'role-tone-moud',
+    accentBarClass: 'role-dot-moud',
   },
   {
-    label: 'Amber → Violet',
-    gradientClass: 'from-[#B45309] via-[#E11D48] to-[#7C3AED]',
-    accentBarClass: 'bg-gradient-to-r from-[#D97706] to-[#E11D48]',
+    label: 'Burnished Bronze',
+    gradientClass: 'role-tone-msrit',
+    accentBarClass: 'role-dot-msrit',
   },
   {
-    label: 'Indigo → Amber',
-    gradientClass: 'from-[#4338CA] via-[#9333EA] to-[#D97706]',
-    accentBarClass: 'bg-gradient-to-r from-[#4F46E5] to-[#D97706]',
+    label: 'Slate Indigo',
+    gradientClass: 'role-tone-writer',
+    accentBarClass: 'role-dot-writer',
   },
 ];
 

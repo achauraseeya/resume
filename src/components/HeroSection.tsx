@@ -260,7 +260,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                   >
                     <p
                       className={`hero-role-title ${
-                        ROLE_TONE_CLASSES[activeRole.id] || `bg-gradient-to-r ${activeRole.gradientClass}`
+                        ROLE_TONE_CLASSES[activeRole.id] || 'role-tone-structural'
                       }`}
                     >
                       {activeRole.title}
@@ -281,7 +281,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
               >
                 {roleSlides.map((slide, idx) => {
                   const active = idx === safeSlideIdx;
-                  const activeDotClass = ROLE_DOT_CLASSES[slide.id] || slide.accentBarClass;
+                  const activeDotClass = ROLE_DOT_CLASSES[slide.id] || 'role-dot-structural';
                   return (
                     <button
                       key={slide.id}
